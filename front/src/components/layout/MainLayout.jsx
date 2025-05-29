@@ -9,14 +9,17 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   UserOutlined,
-  LogoutOutlined
+  LogoutOutlined,
+  FullscreenOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import BigScreen from '../../pages/BigScreen';
 
 const { Header, Sider, Content } = Layout;
 
 const MainLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const [bigScreenVisible, setBigScreenVisible] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const {
@@ -119,6 +122,15 @@ const MainLayout = () => {
             onClick={() => setCollapsed(!collapsed)}
             style={{ fontSize: '20px', width: 56, height: 56 }}
           />
+          {/* 大屏模式按钮 */}
+          <Button
+            type="primary"
+            icon={<FullscreenOutlined />}
+            onClick={() => setBigScreenVisible(true)}
+            style={{ marginRight: 16 }}
+          >
+            可视化大屏
+          </Button>
           {/* 用户信息展示模块 */}
           <div style={{ marginRight: 32 }}>
             <Dropdown overlay={userMenu} placement="bottomRight">
@@ -140,8 +152,13 @@ const MainLayout = () => {
           <Outlet />
         </Content>
       </Layout>
+      {/* 大屏模式组件 */}
+      <BigScreen 
+        visible={bigScreenVisible} 
+        onClose={() => setBigScreenVisible(false)} 
+      />
     </Layout>
   );
 };
 
-export default MainLayout; 
+export default MainLayout;

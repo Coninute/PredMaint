@@ -360,7 +360,7 @@ const MaintenanceSuggestions = () => {
     return (
       <div style={{ marginTop: 24 }}>
         <Title level={4}>历史维护记录</Title>
-        <Timeline mode="left">
+        <Timeline mode="horizontal" style={{ padding: '24px 0' }}>
           {maintenanceDetail.maintenanceHistory.map((record, index) => (
             <Timeline.Item
               key={index}
@@ -368,14 +368,20 @@ const MaintenanceSuggestions = () => {
                 record.status === 'completed' ? 'green' :
                   record.status === 'in_progress' ? 'blue' : 'orange'
               }
-              label={record.date}
+              label={
+                <div style={{ marginTop: '8px', whiteSpace: 'nowrap' }}>
+                  {record.date}
+                </div>
+              }
             >
-              <div>
-                <Text strong>{record.type}</Text>
-                <div>操作人员: {record.operator}</div>
-                <div>内容: {record.content}</div>
-                {record.result && <div>结果: {record.result}</div>}
-              </div>
+              <Card size="small" style={{ width: '200px' }}>
+                <Text strong style={{ display: 'block', marginBottom: '8px' }}>{record.type}</Text>
+                <div style={{ fontSize: '12px' }}>
+                  <div>操作人员: {record.operator}</div>
+                  <div>内容: {record.content}</div>
+                  {record.result && <div>结果: {record.result}</div>}
+                </div>
+              </Card>
             </Timeline.Item>
           ))}
         </Timeline>
@@ -566,7 +572,7 @@ const MaintenanceSuggestions = () => {
                 </Row>
 
                 <Row gutter={[16, 16]}>
-                  <Col span={12}>
+                  <Col span={24}>
                     <Card title="维护建议列表" bordered={false}>
                       <Table
                         columns={suggestionColumns}
@@ -583,7 +589,7 @@ const MaintenanceSuggestions = () => {
                     </Card>
                   </Col>
 
-                  <Col span={12}>
+                  <Col span={24}>
                     {renderSuggestionDetail()}
                   </Col>
                 </Row>
@@ -631,4 +637,4 @@ const MaintenanceSuggestions = () => {
   );
 };
 
-export default MaintenanceSuggestions; 
+export default MaintenanceSuggestions;
