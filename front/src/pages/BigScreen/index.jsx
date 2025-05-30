@@ -105,39 +105,57 @@ const BigScreen = ({ visible, onClose }) => {
     >
       <div className="big-screen-container">
         {/* 顶部区域 */}
-        <Header 
-          title="工业设备监控平台" 
-          currentTime={currentTime} 
-          apiStatus={apiStatus} 
+        <Header
+          title="工业设备监控平台"
+          currentTime={currentTime}
+          apiStatus={apiStatus}
         />
 
         <div className="big-screen-content">
           {/* 左侧区域 */}
           <div className="left-panel">
-            <DeviceMap 
-              devices={mockDeviceLocations} 
-              onDeviceClick={handleDeviceClick} 
-            />
             <KeyMetrics metrics={mockKeyMetrics} />
+            {/* 实时视频模块 */}
+            <div className="realtime-video-container">
+              <div className="panel-title">实时视频</div>
+              <video className="realtime-video" src="" controls poster="/video-cover.jpg" style={{ width: '100%', borderRadius: '6px', background: '#000' }}>
+                您的浏览器不支持视频播放。
+              </video>
+              {/* 可扩展摄像头切换等功能 */}
+            </div>
+            {/* 设备事件流模块 */}
+            <div className="event-stream-container">
+              <div className="panel-title">设备事件流</div>
+              {/* 这里用静态数据演示，后续可接入真实事件 */}
+              <ul className="event-list">
+                <li className="event-item normal"><span className="event-time">19:10:01</span><span className="event-content">设备A-001 正常启动</span></li>
+                <li className="event-item warning"><span className="event-time">19:09:45</span><span className="event-content">设备B-002 温度偏高</span></li>
+                <li className="event-item error"><span className="event-time">19:08:30</span><span className="event-content">设备C-003 故障停机</span></li>
+                <li className="event-item normal"><span className="event-time">19:07:12</span><span className="event-content">设备A-001 维护完成</span></li>
+              </ul>
+            </div>
           </div>
 
           {/* 中间区域 */}
           <div className="center-panel">
-            <TimeSeriesChart 
-              data={mockTimeSeriesData} 
-              timeRange={timeRange} 
-              onTimeRangeChange={handleTimeRangeChange} 
+            <DeviceMap
+              devices={mockDeviceLocations}
+              onDeviceClick={handleDeviceClick}
             />
-            <HeatmapChart data={mockHeatmapData} />
+            <TimeSeriesChart
+              data={mockTimeSeriesData}
+              timeRange={timeRange}
+              onTimeRangeChange={handleTimeRangeChange}
+            />
           </div>
 
           {/* 右侧区域 */}
           <div className="right-panel">
             <AlertPanel alerts={mockAlerts} onAlertClick={handleDeviceClick} />
-            <OperationPanel 
-              maintenanceRecords={mockMaintenanceRecords} 
-              onMaintenance={handleMaintenance} 
-              onExportData={handleExportData} 
+            <OperationPanel
+              maintenanceRecords={mockMaintenanceRecords}
+              onMaintenance={handleMaintenance}
+              onExportData={handleExportData}
               selectedDevice={selectedDevice}
             />
           </div>

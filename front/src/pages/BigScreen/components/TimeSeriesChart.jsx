@@ -3,19 +3,19 @@ import * as echarts from 'echarts';
 
 const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
   const chartRef = useRef(null);
-  
+
   // 处理时间范围按钮点击
   const handleTimeRangeClick = (range) => {
     if (onTimeRangeChange) {
       onTimeRangeChange(range);
     }
   };
-  
+
   useEffect(() => {
     if (!chartRef.current) return;
-    
+
     const chart = echarts.init(chartRef.current);
-    
+
     const option = {
       backgroundColor: 'transparent',
       tooltip: {
@@ -26,7 +26,7 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
             backgroundColor: '#6a7985'
           }
         },
-        formatter: function(params) {
+        formatter: function (params) {
           let result = `<div style="font-weight:bold;margin-bottom:5px;">${params[0].axisValue}</div>`;
           params.forEach(param => {
             const unit = param.seriesName === '温度' ? '°C' : 'm/s²';
@@ -176,40 +176,40 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
         }
       ]
     };
-    
+
     chart.setOption(option);
-    
+
     // 响应式调整
     const handleResize = () => {
       chart.resize();
     };
-    
+
     window.addEventListener('resize', handleResize);
-    
+
     return () => {
       chart.dispose();
       window.removeEventListener('resize', handleResize);
     };
   }, [data, timeRange]);
-  
+
   return (
-    <div className="time-series-container">
+    <div className="time-series-container" style={{ height: '100%' }}>
       <div className="chart-header">
         <div className="chart-title">设备实时监控数据</div>
         <div className="time-range-selector">
-          <div 
+          <div
             className={`time-range-button ${timeRange === '1h' ? 'active' : ''}`}
             onClick={() => handleTimeRangeClick('1h')}
           >
             1小时
           </div>
-          <div 
+          <div
             className={`time-range-button ${timeRange === '1d' ? 'active' : ''}`}
             onClick={() => handleTimeRangeClick('1d')}
           >
             1天
           </div>
-          <div 
+          <div
             className={`time-range-button ${timeRange === '1w' ? 'active' : ''}`}
             onClick={() => handleTimeRangeClick('1w')}
           >
