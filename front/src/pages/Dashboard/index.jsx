@@ -862,7 +862,7 @@ const Dashboard = () => {
 
   return (
     <Spin spinning={refreshing} tip="刷新中...">
-      <div style={{ padding: '24px', background: '#f0f2f5', minHeight: 'calc(100vh - 64px)' }}>
+      <div>
         {/* 页面标题和工具栏 */}
         <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -874,7 +874,6 @@ const Dashboard = () => {
               defaultValue="today"
               style={{ width: 120 }}
               onChange={handleTimeRangeChange}
-              dropdownMatchSelectWidth={false}
               prefix={<CalendarOutlined />}
             >
               <Option value="today">今日</Option>
@@ -910,268 +909,221 @@ const Dashboard = () => {
           </Space>
         </div>
 
-        {/* 导航标签页 */}
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          tabBarStyle={{ marginBottom: 16 }}
-          type="card"
-        >
-          <TabPane
-            tab={
-              <span>
-                <DashboardOutlined />
-                概览
-              </span>
-            }
-            key="overview"
-          >
-            {/* 设备状态概览卡片 */}
-            <Row gutter={[16, 16]}>
-              <Col xs={24} sm={24} md={24} lg={24} xl={24}>
-                <Card
-                  bodyStyle={{ padding: '24px' }}
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <DesktopOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                      <span>设备状态概览</span>
+        {/* 设备状态概览卡片 */}
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={24} md={24} lg={24} xl={24}>
+            <Card
+              bodyStyle={{ padding: '24px' }}
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <DesktopOutlined style={{ marginRight: 8, color: '#1890FF' }} />
+                  <span>设备状态概览</span>
+                </div>
+              }
+            >
+              <Row gutter={[24, 24]}>
+                <Col xs={24} sm={12} md={6} lg={6} xl={6}>
+                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                    <Statistic
+                      title={<div style={{ fontSize: '16px', color: '#666' }}>设备总数</div>}
+                      value={stats.totalDevices}
+                      prefix={<DesktopOutlined style={{ color: '#1890FF' }} />}
+                      valueStyle={{ color: '#1890FF', fontSize: '28px' }}
+                    />
+                    <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
+                      较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 5.2%</span>
                     </div>
-                  }
-                >
-                  <Row gutter={[24, 24]}>
-                    <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                      <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
-                        <Statistic
-                          title={<div style={{ fontSize: '16px', color: '#666' }}>设备总数</div>}
-                          value={stats.totalDevices}
-                          prefix={<DesktopOutlined style={{ color: '#1890FF' }} />}
-                          valueStyle={{ color: '#1890FF', fontSize: '28px' }}
-                        />
-                        <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                          较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 5.2%</span>
-                        </div>
-                      </Card>
-                    </Col>
-                    <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                      <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
-                        <Statistic
-                          title={<div style={{ fontSize: '16px', color: '#666' }}>在线设备</div>}
-                          value={stats.onlineDevices}
-                          prefix={<CheckCircleOutlined style={{ color: '#52C41A' }} />}
-                          valueStyle={{ color: '#52C41A', fontSize: '28px' }}
-                        />
-                        <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                          在线率 <span style={{ color: '#52C41A' }}>{Math.round((stats.onlineDevices / stats.totalDevices) * 100)}%</span>
-                        </div>
-                      </Card>
-                    </Col>
-                    <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                      <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
-                        <Statistic
-                          title={<div style={{ fontSize: '16px', color: '#666' }}>故障设备</div>}
-                          value={stats.warningDevices}
-                          prefix={<WarningOutlined style={{ color: '#FF4D4F' }} />}
-                          valueStyle={{ color: '#FF4D4F', fontSize: '28px' }}
-                        />
-                        <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                          故障率 <span style={{ color: '#FF4D4F' }}>{Math.round((stats.warningDevices / stats.totalDevices) * 100)}%</span>
-                        </div>
-                      </Card>
-                    </Col>
-                    <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                      <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
-                        <Statistic
-                          title={<div style={{ fontSize: '16px', color: '#666' }}>预测准确率</div>}
-                          value={stats.predictionAccuracy}
-                          suffix="%"
-                          precision={1}
-                          prefix={<ThunderboltOutlined style={{ color: '#722ED1' }} />}
-                          valueStyle={{ color: '#722ED1', fontSize: '28px' }}
-                        />
-                        <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                          较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 1.8%</span>
-                        </div>
-                      </Card>
-                    </Col>
-                  </Row>
-                  <Divider style={{ margin: '24px 0 16px' }} />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <Text strong>设备运行状态</Text>
-                      <Text type="secondary" style={{ marginLeft: 8 }}>({Math.round((stats.onlineDevices / stats.totalDevices) * 100)}% 在线)</Text>
+                  </Card>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={6} xl={6}>
+                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                    <Statistic
+                      title={<div style={{ fontSize: '16px', color: '#666' }}>在线设备</div>}
+                      value={stats.onlineDevices}
+                      prefix={<CheckCircleOutlined style={{ color: '#52C41A' }} />}
+                      valueStyle={{ color: '#52C41A', fontSize: '28px' }}
+                    />
+                    <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
+                      在线率 <span style={{ color: '#52C41A' }}>{Math.round((stats.onlineDevices / stats.totalDevices) * 100)}%</span>
                     </div>
-                    <Text type="secondary">{stats.onlineDevices}/{stats.totalDevices}</Text>
-                  </div>
-                  <Progress
-                    percent={Math.round((stats.onlineDevices / stats.totalDevices) * 100)}
-                    status="active"
-                    strokeColor={{
-                      '0%': '#108ee9',
-                      '100%': '#87d068',
-                    }}
-                    style={{ marginTop: 8 }}
-                  />
-                </Card>
-              </Col>
-            </Row>
+                  </Card>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={6} xl={6}>
+                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                    <Statistic
+                      title={<div style={{ fontSize: '16px', color: '#666' }}>故障设备</div>}
+                      value={stats.warningDevices}
+                      prefix={<WarningOutlined style={{ color: '#FF4D4F' }} />}
+                      valueStyle={{ color: '#FF4D4F', fontSize: '28px' }}
+                    />
+                    <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
+                      故障率 <span style={{ color: '#FF4D4F' }}>{Math.round((stats.warningDevices / stats.totalDevices) * 100)}%</span>
+                    </div>
+                  </Card>
+                </Col>
+                <Col xs={24} sm={12} md={6} lg={6} xl={6}>
+                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                    <Statistic
+                      title={<div style={{ fontSize: '16px', color: '#666' }}>预测准确率</div>}
+                      value={stats.predictionAccuracy}
+                      suffix="%"
+                      precision={1}
+                      prefix={<ThunderboltOutlined style={{ color: '#722ED1' }} />}
+                      valueStyle={{ color: '#722ED1', fontSize: '28px' }}
+                    />
+                    <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
+                      较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 1.8%</span>
+                    </div>
+                  </Card>
+                </Col>
+              </Row>
+              <Divider style={{ margin: '24px 0 16px' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <Text strong>设备运行状态</Text>
+                  <Text type="secondary" style={{ marginLeft: 8 }}>({Math.round((stats.onlineDevices / stats.totalDevices) * 100)}% 在线)</Text>
+                </div>
+                <Text type="secondary">{stats.onlineDevices}/{stats.totalDevices}</Text>
+              </div>
+              <Progress
+                percent={Math.round((stats.onlineDevices / stats.totalDevices) * 100)}
+                status="active"
+                strokeColor={{
+                  '0%': '#108ee9',
+                  '100%': '#87d068',
+                }}
+                style={{ marginTop: 8 }}
+              />
+            </Card>
+          </Col>
+        </Row>
 
-            {/* 图表区域 - 第一行 */}
-            <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
-              <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <PieChartOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                      <span>设备健康状态分布</span>
-                    </div>
-                  }
-                  extra={<Button type="link" size="small" onClick={() => navigate('/devices')}>查看详情</Button>}
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={deviceHealthChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-              <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <AreaChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
-                      <span>告警趋势</span>
-                    </div>
-                  }
-                  extra={<Button type="link" size="small" onClick={() => navigate('/alarms')}>查看详情</Button>}
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={alarmTrendChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-            </Row>
+        {/* 图表区域 - 第一行 */}
+        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <PieChartOutlined style={{ marginRight: 8, color: '#1890FF' }} />
+                  <span>设备健康状态分布</span>
+                </div>
+              }
+              extra={<Button type="link" size="small" onClick={() => navigate('/devices')}>查看详情</Button>}
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={deviceHealthChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <AreaChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
+                  <span>告警趋势</span>
+                </div>
+              }
+              extra={<Button type="link" size="small" onClick={() => navigate('/alarms')}>查看详情</Button>}
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={alarmTrendChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+        </Row>
 
-            {/* 图表区域 - 第二行 */}
-            <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
-              <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <EnvironmentOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                      <span>区域设备分布</span>
-                    </div>
-                  }
-                  extra={<Button type="link" size="small" onClick={() => navigate('/regions')}>查看详情</Button>}
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={regionMapChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-              <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-                {renderWarningList()}
-              </Col>
-            </Row>
+        {/* 图表区域 - 第二行 */}
+        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <EnvironmentOutlined style={{ marginRight: 8, color: '#1890FF' }} />
+                  <span>区域设备分布</span>
+                </div>
+              }
+              extra={<Button type="link" size="small" onClick={() => navigate('/regions')}>查看详情</Button>}
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={regionMapChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+            {renderWarningList()}
+          </Col>
+        </Row>
 
-            {/* 图表区域 - 第三行 */}
-            <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
-              <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <LineChartOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                      <span>设备温度趋势</span>
-                    </div>
-                  }
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={tempChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-              <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <LineChartOutlined style={{ marginRight: 8, color: '#FAAD14' }} />
-                      <span>设备振动趋势</span>
-                    </div>
-                  }
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={vibrationChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-              <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-                <Card
-                  className="dashboard-card"
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <BarChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
-                      <span>故障次数统计</span>
-                    </div>
-                  }
-                  bodyStyle={{ padding: '12px', height: '360px' }}
-                >
-                  <div ref={faultChartRef} style={{ height: '320px', width: '100%' }} />
-                </Card>
-              </Col>
-            </Row>
-          </TabPane>
-          <TabPane
-            tab={
-              <span>
-                <DesktopOutlined />
-                设备管理
-              </span>
-            }
-            key="devices"
-          >
-            <div style={{ textAlign: 'center', padding: '100px 0' }}>
-              <Title level={4}>设备管理功能正在开发中...</Title>
-              <Button type="primary" style={{ marginTop: 16 }} onClick={() => setActiveTab('overview')}>返回概览</Button>
-            </div>
-          </TabPane>
-          <TabPane
-            tab={
-              <span>
-                <AlertOutlined />
-                告警管理
-              </span>
-            }
-            key="alarms"
-          >
-            <div style={{ textAlign: 'center', padding: '100px 0' }}>
-              <Title level={4}>告警管理功能正在开发中...</Title>
-              <Button type="primary" style={{ marginTop: 16 }} onClick={() => setActiveTab('overview')}>返回概览</Button>
-            </div>
-          </TabPane>
-        </Tabs>
-
-        {/* 添加自定义样式 */}
-        <style jsx="true">{`
-          .stat-card {
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
-            transition: all 0.3s;
-          }
-          .stat-card:hover {
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-            transform: translateY(-2px);
-          }
-          .dashboard-card {
-            border-radius: 8px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s;
-          }
-          .dashboard-card:hover {
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-          }
-        `}</style>
+        {/* 图表区域 - 第三行 */}
+        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
+          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <LineChartOutlined style={{ marginRight: 8, color: '#1890FF' }} />
+                  <span>设备温度趋势</span>
+                </div>
+              }
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={tempChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <LineChartOutlined style={{ marginRight: 8, color: '#FAAD14' }} />
+                  <span>设备振动趋势</span>
+                </div>
+              }
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={vibrationChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
+            <Card
+              className="dashboard-card"
+              title={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <BarChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
+                  <span>故障次数统计</span>
+                </div>
+              }
+              bodyStyle={{ padding: '12px', height: '360px' }}
+            >
+              <div ref={faultChartRef} style={{ height: '320px', width: '100%' }} />
+            </Card>
+          </Col>
+        </Row>
       </div>
+
+      {/* 添加自定义样式 */}
+      <style jsx="true">{`
+        .stat-card {
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+          transition: all 0.3s;
+        }
+        .stat-card:hover {
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+          transform: translateY(-2px);
+        }
+        .dashboard-card {
+          border-radius: 8px;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+          transition: all 0.3s;
+        }
+        .dashboard-card:hover {
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+      `}</style>
     </Spin>
   );
-
 }
 
 export default Dashboard;

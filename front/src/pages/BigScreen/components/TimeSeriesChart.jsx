@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
+import { LineChartOutlined } from '@ant-design/icons';
 
 const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
   const chartRef = useRef(null);
@@ -195,7 +196,10 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
   return (
     <div className="time-series-container" style={{ height: '100%' }}>
       <div className="chart-header">
-        <div className="chart-title">设备实时监控数据</div>
+        <div className="chart-title">
+          <LineChartOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
+          设备实时监控数据
+        </div>
         <div className="time-range-selector">
           <div
             className={`time-range-button ${timeRange === '1h' ? 'active' : ''}`}

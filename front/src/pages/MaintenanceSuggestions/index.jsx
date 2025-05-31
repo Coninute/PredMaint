@@ -427,7 +427,7 @@ const MaintenanceSuggestions = () => {
     if (!maintenanceDetail) return <Spin tip="加载中..." />;
 
     return (
-      <div>
+      <div style={{ height: '100%', overflow: 'auto' }}>
         <Card
           title={
             <Space>
@@ -466,6 +466,7 @@ const MaintenanceSuggestions = () => {
             </Space>
           }
           bordered={false}
+          style={{ height: '100%' }}
         >
           {maintenanceDetail.urgentWarning && (
             <Alert
@@ -572,14 +573,14 @@ const MaintenanceSuggestions = () => {
                 </Row>
 
                 <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <Card title="维护建议列表" bordered={false}>
+                  <Col span={24} style={{ height: '50vh' }}>
+                    <Card title="维护建议列表" bordered={false} style={{ height: '100%' }}>
                       <Table
                         columns={suggestionColumns}
                         dataSource={suggestions}
                         rowKey="id"
                         pagination={{ pageSize: 10 }}
-                        scroll={{ x: 'max-content', y: 500 }}
+                        scroll={{ x: 'max-content', y: 'calc(50vh - 160px)' }}
                         size="small"
                         rowClassName={(record) => record.id === selectedSuggestion ? 'ant-table-row-selected' : ''}
                         onRow={(record) => ({
@@ -589,7 +590,7 @@ const MaintenanceSuggestions = () => {
                     </Card>
                   </Col>
 
-                  <Col span={24}>
+                  <Col span={24} style={{ height: '50vh' }}>
                     {renderSuggestionDetail()}
                   </Col>
                 </Row>

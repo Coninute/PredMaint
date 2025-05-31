@@ -118,12 +118,18 @@ const BigScreen = ({ visible, onClose }) => {
           {/* 左侧区域 */}
           <div className="left-panel">
             <div className="metrics-section">
-              <div className="panel-title">设备情况</div>
+              <div className="panel-title">
+                <ReloadOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
+                <span>设备情况</span>
+              </div>
               <KeyMetrics metrics={mockKeyMetrics} />
             </div>
             {/* 实时视频模块 */}
             <div className="realtime-video-container">
-              <div className="panel-title">实时视频</div>
+              <div className="panel-title">
+                <span role="img" aria-label="video" style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }}>📹</span>
+                <span>实时视频</span>
+              </div>
               <video
                 className="realtime-video"
                 src={factoryVideo}
@@ -135,7 +141,7 @@ const BigScreen = ({ visible, onClose }) => {
                   width: '100%',
                   height: '170px',
                   objectFit: 'cover',
-                  borderRadius: '6px',
+                  borderRadius: '4px',
                   background: '#000'
                 }}
               >
@@ -145,7 +151,10 @@ const BigScreen = ({ visible, onClose }) => {
             </div>
             {/* 设备事件流模块 */}
             <div className="event-stream-container">
-              <div className="panel-title">设备事件流</div>
+              <div className="panel-title">
+                <span role="img" aria-label="events" style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }}>📊</span>
+                <span>设备事件流</span>
+              </div>
               {/* 这里用静态数据演示，后续可接入真实事件 */}
               <ul className="event-list">
                 <li className="event-item normal"><span className="event-time">19:10:01</span><span className="event-content">设备A-001 正常启动</span></li>

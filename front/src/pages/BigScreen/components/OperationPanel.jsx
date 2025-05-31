@@ -27,31 +27,32 @@ const OperationPanel = ({ maintenanceRecords, onMaintenance, onExportData, selec
 
   return (
     <div className="operation-panel-container">
-      <div className="chart-header">
-        <div className="chart-title">操作面板</div>
+      <div className="panel-title">
+        <ToolOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
+        <span>操作面板</span>
       </div>
-      
-      <div className="operation-buttons">
+
+      <div className="operation-buttons" style={{ marginBottom: '15px', display: 'flex' }}>
         <Button
           type="primary"
           icon={<ToolOutlined />}
           className="operation-button"
           onClick={onMaintenance}
           disabled={!selectedDevice}
+          style={{ background: '#1890ff', border: 'none' }}
         >
           立即维护
         </Button>
         <Button
-          type="default"
           icon={<DownloadOutlined />}
           className="operation-button"
           onClick={onExportData}
-          ghost
+          style={{ color: '#1890ff', background: 'transparent', border: '1px solid #1890ff' }}
         >
           导出数据
         </Button>
       </div>
-      
+
       <div className="maintenance-records">
         <Table
           columns={columns}
@@ -59,8 +60,9 @@ const OperationPanel = ({ maintenanceRecords, onMaintenance, onExportData, selec
           rowKey="id"
           size="small"
           pagination={false}
-          scroll={{ y: 135 }}
-          style={{ 
+          sticky
+          scroll={{ y: true }}
+          style={{
             background: 'transparent',
             color: 'white',
             width: '100%'

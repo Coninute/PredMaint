@@ -22,6 +22,7 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
 
     return () => clearTimeout(timer);
   }, [alerts]);
+
   // 根据预警等级获取图标
   const getAlertIcon = (level) => {
     switch (level) {
@@ -66,25 +67,24 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
 
   return (
     <div className="alert-panel-container">
-      <div className="alert-header">
-        <div className="alert-title">
-          <BellOutlined className="alert-icon pulse" />
-          <span>故障预警</span>
-        </div>
-        <Tooltip title={`${alerts.filter(alert => alert.level === 'high').length} 个高级预警`}>
-          <Badge
-            count={alerts.filter(alert => alert.level === 'high').length}
-            overflowCount={99}
-            style={{ backgroundColor: '#ff4d4f', boxShadow: '0 0 10px rgba(255, 77, 79, 0.5)' }}
-          />
-        </Tooltip>
+      <div className="panel-title">
+        <BellOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
+        <span>故障预警</span>
+        <Badge
+          count={alerts.filter(alert => alert.level === 'high').length}
+          overflowCount={99}
+          style={{
+            backgroundColor: '#ff4d4f',
+            marginLeft: 'auto'
+          }}
+        />
       </div>
 
-      <div className="alert-list custom-scrollbar">
+      <div className="alert-list">
         {animatedAlerts.map((alert) => (
           <div
             key={alert.id}
-            className={`alert-item ${alert.level} ${alert.isNew ? 'alert-new' : ''}`}
+            className={`alert-item ${alert.level}`}
             onClick={() => onAlertClick && onAlertClick({ id: alert.deviceId, name: alert.deviceName })}
           >
             <div className="alert-item-header">
