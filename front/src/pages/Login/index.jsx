@@ -1,13 +1,38 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Form, Input, Button, Card, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, LoginOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import './login.css';
 
 const { Title, Text } = Typography;
+
+// 设置token过期时间（毫秒）
+const TOKEN_EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24小时
 
 const Login = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // 获取用户之前尝试访问的页面路径
+  const from = location.state?.from || '/';
+
+  // 检查是否已登录，如果已登录则直接跳转到首页
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const expirationTime = localStorage.getItem('tokenExpiration');
+    const currentTime = new Date().getTime();
+
+    // 检查token是否存在且未过期
+    if (token && expirationTime && currentTime < parseInt(expirationTime)) {
+      navigate('/');
+    } else if (token) {
+      // token已过期，清除
+      localStorage.removeItem('token');
+      localStorage.removeItem('tokenExpiration');
+      message.warning('登录已过期，请重新登录');
+    }
+  }, [navigate]);
 
   const onFinish = (values) => {
     setLoading(true);
@@ -15,8 +40,16 @@ const Login = () => {
     setTimeout(() => {
       setLoading(false);
       if (values.username === 'admin' && values.password === '123456') {
+        // 设置token
+        localStorage.setItem('token', '123456');
+
+        // 设置过期时间
+        const expirationTime = new Date().getTime() + TOKEN_EXPIRATION_TIME;
+        localStorage.setItem('tokenExpiration', expirationTime.toString());
+
         message.success('登录成功');
-        navigate('/');
+        // 登录成功后跳转回用户之前尝试访问的页面
+        navigate(from, { replace: true });
       } else {
         message.error('用户名或密码错误');
       }
@@ -76,6 +109,7 @@ const Login = () => {
           onFinish={onFinish}
           autoComplete="off"
           style={{ marginTop: 16 }}
+          className="login-form"
         >
           <Form.Item
             name="username"
@@ -86,6 +120,7 @@ const Login = () => {
               placeholder="用户名"
               size="large"
               autoFocus
+              className="no-focus-effect"
               style={{ borderRadius: 8 }}
             />
           </Form.Item>
@@ -98,6 +133,7 @@ const Login = () => {
               prefix={<LockOutlined style={{ color: '#0A1F3C' }} />}
               placeholder="密码"
               size="large"
+              className="no-focus-effect"
               style={{ borderRadius: 8 }}
             />
           </Form.Item>

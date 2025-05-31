@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, DatePicker, Space, Tag, Avatar, List, Dropdown, Menu, Tabs } from 'antd';
+import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline } from 'antd';
 import {
   ArrowUpOutlined,
-  ArrowDownOutlined,
   WarningOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
@@ -14,17 +13,9 @@ import {
   SettingOutlined,
   DashboardOutlined,
   ThunderboltOutlined,
-  AlertOutlined,
-  ToolOutlined,
-  ClockCircleOutlined,
-  AreaChartOutlined,
   PieChartOutlined,
-  BarChartOutlined,
-  LineChartOutlined,
-  RiseOutlined,
-  FallOutlined,
-  AimOutlined,
-  EnvironmentOutlined
+  GlobalOutlined,
+  ClockCircleOutlined
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +29,22 @@ import {
 
 const { Title, Text } = Typography;
 const { Option } = Select;
-const { TabPane } = Tabs;
+
+// 增加事件流数据
+const mockEventData = [
+  { id: 1, time: '2024-01-07 19:10:01', deviceName: '电机A-001', content: '正常启动', status: 'normal', details: '设备启动正常，所有参数在正常范围内' },
+  { id: 2, time: '2024-01-07 19:09:45', deviceName: '泵B-002', content: '温度偏高', status: 'warning', details: '当前温度75°C，接近阈值80°C，建议关注' },
+  { id: 3, time: '2024-01-07 19:08:30', deviceName: '阀门C-003', content: '故障停机', status: 'error', details: '压力骤降，系统自动关闭，需要维修' },
+  { id: 4, time: '2024-01-07 19:07:12', deviceName: '电机A-001', content: '维护完成', status: 'normal', details: '定期维护已完成，设备状态良好' },
+  { id: 5, time: '2024-01-07 19:06:23', deviceName: '传感器D-004', content: '预防性维护', status: 'normal', details: '按计划进行预防性维护，更换易损部件' },
+  { id: 6, time: '2024-01-07 19:05:10', deviceName: '风机E-005', content: '连接中断', status: 'error', details: '通信连接中断，无法获取实时数据，请检查网络' },
+  { id: 7, time: '2024-01-07 19:03:45', deviceName: '压缩机F-006', content: '温度异常', status: 'warning', details: '温度升高至95°C，超过正常工作温度，需要观察' },
+  { id: 8, time: '2024-01-07 19:01:30', deviceName: '控制器G-007', content: '系统更新', status: 'normal', details: '固件更新完成，版本号v2.3.5' },
+  { id: 9, time: '2024-01-07 19:00:15', deviceName: '电机H-008', content: '启动失败', status: 'error', details: '多次启动失败，可能是电源问题，需要检查线路' },
+  { id: 10, time: '2024-01-07 18:58:40', deviceName: '变频器I-009', content: '参数调整', status: 'normal', details: '根据生产需要调整频率参数，从50Hz改为60Hz' },
+  { id: 11, time: '2024-01-07 18:55:22', deviceName: '泵J-010', content: '振动增大', status: 'warning', details: '振动值达到3.2mm/s，接近警戒值3.5mm/s，建议检查' },
+  { id: 12, time: '2024-01-07 18:50:10', deviceName: '阀门K-011', content: '泄漏检测', status: 'normal', details: '例行泄漏检测完成，未发现异常' }
+];
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -50,17 +56,11 @@ const Dashboard = () => {
   const [filterType, setFilterType] = useState('all');
   const [timeRange, setTimeRange] = useState('today');
   const [refreshing, setRefreshing] = useState(false);
-  const [regionalData, setRegionalData] = useState(mockRegionalDeviceData);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [eventData, setEventData] = useState(mockEventData);
+  const [eventStatusFilter, setEventStatusFilter] = useState('all');
 
-  const tempChartRef = useRef(null);
-  const vibrationChartRef = useRef(null);
-  const faultChartRef = useRef(null);
   const deviceHealthChartRef = useRef(null);
-  const regionMapChartRef = useRef(null);
-  const alarmTrendChartRef = useRef(null);
 
-  // 初始化图表
   // 刷新数据函数
   const refreshData = () => {
     setRefreshing(true);
@@ -77,351 +77,22 @@ const Dashboard = () => {
     // 根据时间范围筛选数据的逻辑
   };
 
+  // 处理事件状态筛选
+  const handleEventStatusChange = (value) => {
+    setEventStatusFilter(value);
+  };
+
+  // 获取筛选后的事件数据
+  const getFilteredEvents = () => {
+    if (eventStatusFilter === 'all') {
+      return eventData;
+    }
+    return eventData.filter(event => event.status === eventStatusFilter);
+  };
+
   useEffect(() => {
     setLoading(false);
     if (!loading && Object.keys(performance).length > 0) {
-      // 初始化温度趋势图表
-      if (tempChartRef.current) {
-        const tempChart = echarts.init(tempChartRef.current);
-        tempChart.setOption({
-          title: {
-            text: '设备温度趋势',
-            left: 'center',
-            textStyle: {
-              fontWeight: 'normal',
-              fontSize: 16,
-              color: '#333'
-            }
-          },
-          tooltip: {
-            trigger: 'axis',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderColor: '#eee',
-            borderWidth: 1,
-            textStyle: {
-              color: '#333'
-            },
-            formatter: function (params) {
-              let result = `<div style="font-weight:bold;margin-bottom:5px;">${params[0].name}</div>`;
-              params.forEach(param => {
-                result += `<div style="display:flex;align-items:center;">
-                  <span style="display:inline-block;width:10px;height:10px;background-color:${param.color};margin-right:5px;"></span>
-                  <span>${param.seriesName}: ${param.value}°C</span>
-                </div>`;
-              });
-              return result;
-            }
-          },
-          grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-          },
-          xAxis: {
-            type: 'category',
-            data: performance.categories,
-            axisLine: {
-              lineStyle: {
-                color: '#ddd'
-              }
-            },
-            axisLabel: {
-              color: '#666'
-            }
-          },
-          yAxis: {
-            type: 'value',
-            name: '温度 (°C)',
-            nameTextStyle: {
-              color: '#666'
-            },
-            axisLine: {
-              show: false
-            },
-            axisLabel: {
-              color: '#666'
-            },
-            splitLine: {
-              lineStyle: {
-                color: '#eee'
-              }
-            }
-          },
-          series: [
-            {
-              name: '温度',
-              type: 'line',
-              smooth: true,
-              data: performance.data.map(item => item.value),
-              areaStyle: {
-                color: {
-                  type: 'linear',
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                    { offset: 0, color: 'rgba(24, 144, 255, 0.4)' },
-                    { offset: 1, color: 'rgba(24, 144, 255, 0.1)' }
-                  ]
-                }
-              },
-              itemStyle: {
-                color: '#1890FF',
-                borderWidth: 2
-              },
-              lineStyle: {
-                width: 3,
-                shadowColor: 'rgba(0, 0, 0, 0.2)',
-                shadowBlur: 10
-              },
-              emphasis: {
-                itemStyle: {
-                  borderWidth: 4,
-                  shadowBlur: 10,
-                  shadowColor: 'rgba(0, 0, 0, 0.3)'
-                }
-              },
-              markPoint: {
-                symbol: 'pin',
-                symbolSize: 40,
-                data: [
-                  { type: 'max', name: '最大值' },
-                  { type: 'min', name: '最小值' }
-                ]
-              }
-            }
-          ]
-        });
-
-        window.addEventListener('resize', () => {
-          tempChart.resize();
-        });
-      }
-
-      // 振动趋势图
-      if (vibrationChartRef.current) {
-        const vibrationChart = echarts.init(vibrationChartRef.current);
-        vibrationChart.setOption({
-          title: {
-            text: '设备振动趋势',
-            left: 'center',
-            textStyle: {
-              fontWeight: 'normal',
-              fontSize: 16,
-              color: '#333'
-            }
-          },
-          tooltip: {
-            trigger: 'axis',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderColor: '#eee',
-            borderWidth: 1,
-            textStyle: {
-              color: '#333'
-            },
-            formatter: function (params) {
-              let result = `<div style="font-weight:bold;margin-bottom:5px;">${params[0].name}</div>`;
-              params.forEach(param => {
-                result += `<div style="display:flex;align-items:center;">
-                  <span style="display:inline-block;width:10px;height:10px;background-color:${param.color};margin-right:5px;"></span>
-                  <span>${param.seriesName}: ${param.value} m/s²</span>
-                </div>`;
-              });
-              return result;
-            }
-          },
-          grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-          },
-          xAxis: {
-            type: 'category',
-            data: performance.categories,
-            axisLine: {
-              lineStyle: {
-                color: '#ddd'
-              }
-            },
-            axisLabel: {
-              color: '#666'
-            }
-          },
-          yAxis: {
-            type: 'value',
-            name: '振动 (m/s²)',
-            nameTextStyle: {
-              color: '#666'
-            },
-            axisLine: {
-              show: false
-            },
-            axisLabel: {
-              color: '#666'
-            },
-            splitLine: {
-              lineStyle: {
-                color: '#eee'
-              }
-            }
-          },
-          series: [
-            {
-              name: '振动',
-              type: 'line',
-              smooth: true,
-              data: performance.data.map(item => item.value),
-              areaStyle: {
-                color: {
-                  type: 'linear',
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                    { offset: 0, color: 'rgba(250, 173, 20, 0.4)' },
-                    { offset: 1, color: 'rgba(250, 173, 20, 0.1)' }
-                  ]
-                }
-              },
-              itemStyle: {
-                color: '#FAAD14',
-                borderWidth: 2
-              },
-              lineStyle: {
-                width: 3,
-                shadowColor: 'rgba(0, 0, 0, 0.2)',
-                shadowBlur: 10
-              },
-              emphasis: {
-                itemStyle: {
-                  borderWidth: 4,
-                  shadowBlur: 10,
-                  shadowColor: 'rgba(0, 0, 0, 0.3)'
-                }
-              },
-              markPoint: {
-                symbol: 'pin',
-                symbolSize: 40,
-                data: [
-                  { type: 'max', name: '最大值' },
-                  { type: 'min', name: '最小值' }
-                ]
-              }
-            }
-          ]
-        });
-
-        window.addEventListener('resize', () => {
-          vibrationChart.resize();
-        });
-      }
-
-      // 故障次数柱状图
-      if (faultChartRef.current) {
-        const faultChart = echarts.init(faultChartRef.current);
-        faultChart.setOption({
-          title: {
-            text: '生产线故障次数统计',
-            left: 'center',
-            textStyle: {
-              fontWeight: 'normal',
-              fontSize: 16,
-              color: '#333'
-            }
-          },
-          tooltip: {
-            trigger: 'item',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderColor: '#eee',
-            borderWidth: 1,
-            textStyle: {
-              color: '#333'
-            },
-            formatter: function (params) {
-              return `<div style="font-weight:bold;">${params.name}</div>
-                <div style="display:flex;align-items:center;margin-top:5px;">
-                  <span style="display:inline-block;width:10px;height:10px;background-color:${params.color};margin-right:5px;"></span>
-                  <span>${params.seriesName}: ${params.value}次</span>
-                </div>`;
-            }
-          },
-          grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-          },
-          xAxis: {
-            type: 'category',
-            data: performance.categories,
-            axisLine: {
-              lineStyle: {
-                color: '#ddd'
-              }
-            },
-            axisLabel: {
-              color: '#666',
-              rotate: 30,
-              interval: 0
-            }
-          },
-          yAxis: {
-            type: 'value',
-            name: '故障次数',
-            nameTextStyle: {
-              color: '#666'
-            },
-            axisLine: {
-              show: false
-            },
-            axisLabel: {
-              color: '#666'
-            },
-            splitLine: {
-              lineStyle: {
-                color: '#eee'
-              }
-            }
-          },
-          series: [
-            {
-              name: '故障次数',
-              type: 'bar',
-              barWidth: '60%',
-              data: performance.data.map(item => item.value),
-              itemStyle: {
-                color: function (params) {
-                  const colorList = ['#FF4D4F', '#FAAD14', '#52C41A', '#1890FF', '#722ED1', '#13C2C2', '#FA541C', '#2F54EB', '#FA8C16', '#EB2F96'];
-                  return colorList[params.dataIndex % colorList.length];
-                },
-                borderRadius: [4, 4, 0, 0]
-              },
-              emphasis: {
-                itemStyle: {
-                  shadowBlur: 10,
-                  shadowColor: 'rgba(0, 0, 0, 0.3)'
-                }
-              },
-              label: {
-                show: true,
-                position: 'top',
-                formatter: '{c}次',
-                fontSize: 12,
-                color: '#666'
-              }
-            }
-          ]
-        });
-
-        window.addEventListener('resize', () => {
-          faultChart.resize();
-        });
-      }
-
       // 设备健康状态饼图
       if (deviceHealthChartRef.current) {
         const deviceHealthChart = echarts.init(deviceHealthChartRef.current);
@@ -510,352 +181,104 @@ const Dashboard = () => {
           deviceHealthChart.resize();
         });
       }
-
-      // 区域设备分布图
-      if (regionMapChartRef.current) {
-        const regionMapChart = echarts.init(regionMapChartRef.current);
-        regionMapChart.setOption({
-          title: {
-            text: '区域设备分布',
-            left: 'center',
-            textStyle: {
-              fontWeight: 'normal',
-              fontSize: 16,
-              color: '#333'
-            }
-          },
-          tooltip: {
-            trigger: 'item',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderColor: '#eee',
-            borderWidth: 1,
-            textStyle: {
-              color: '#333'
-            },
-            formatter: function (params) {
-              const data = params.data;
-              return `<div style="font-weight:bold;margin-bottom:5px;">${data.region}</div>
-                <div>设备总数: ${data.total}台</div>
-                <div>在线设备: ${data.online}台 (${Math.round((data.online / data.total) * 100)}%)</div>
-                <div>故障设备: ${data.warning}台 (${Math.round((data.warning / data.total) * 100)}%)</div>
-                <div>离线设备: ${data.offline}台 (${Math.round((data.offline / data.total) * 100)}%)</div>`;
-            }
-          },
-          grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-          },
-          xAxis: {
-            type: 'category',
-            data: regionalData.map(item => item.region),
-            axisLine: {
-              lineStyle: {
-                color: '#ddd'
-              }
-            },
-            axisLabel: {
-              color: '#666',
-              interval: 0
-            }
-          },
-          yAxis: {
-            type: 'value',
-            name: '设备数量',
-            nameTextStyle: {
-              color: '#666'
-            },
-            axisLine: {
-              show: false
-            },
-            axisLabel: {
-              color: '#666'
-            },
-            splitLine: {
-              lineStyle: {
-                color: '#eee'
-              }
-            }
-          },
-          series: [
-            {
-              name: '在线设备',
-              type: 'bar',
-              stack: 'total',
-              barWidth: '60%',
-              label: {
-                show: false
-              },
-              emphasis: {
-                focus: 'series'
-              },
-              data: regionalData.map(item => ({
-                value: item.online,
-                region: item.region,
-                total: item.total,
-                online: item.online,
-                warning: item.warning,
-                offline: item.offline
-              })),
-              itemStyle: {
-                color: '#52C41A'
-              }
-            },
-            {
-              name: '故障设备',
-              type: 'bar',
-              stack: 'total',
-              label: {
-                show: false
-              },
-              emphasis: {
-                focus: 'series'
-              },
-              data: regionalData.map(item => ({
-                value: item.warning,
-                region: item.region,
-                total: item.total,
-                online: item.online,
-                warning: item.warning,
-                offline: item.offline
-              })),
-              itemStyle: {
-                color: '#FAAD14'
-              }
-            },
-            {
-              name: '离线设备',
-              type: 'bar',
-              stack: 'total',
-              label: {
-                show: false
-              },
-              emphasis: {
-                focus: 'series'
-              },
-              data: regionalData.map(item => ({
-                value: item.offline,
-                region: item.region,
-                total: item.total,
-                online: item.online,
-                warning: item.warning,
-                offline: item.offline
-              })),
-              itemStyle: {
-                color: '#8C8C8C'
-              }
-            }
-          ]
-        });
-
-        window.addEventListener('resize', () => {
-          regionMapChart.resize();
-        });
-      }
-
-      // 告警趋势图
-      if (alarmTrendChartRef.current) {
-        const alarmTrendChart = echarts.init(alarmTrendChartRef.current);
-        alarmTrendChart.setOption({
-          title: {
-            text: '告警趋势',
-            left: 'center',
-            textStyle: {
-              fontWeight: 'normal',
-              fontSize: 16,
-              color: '#333'
-            }
-          },
-          tooltip: {
-            trigger: 'axis',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderColor: '#eee',
-            borderWidth: 1,
-            textStyle: {
-              color: '#333'
-            },
-            formatter: function (params) {
-              let result = `<div style="font-weight:bold;margin-bottom:5px;">${params[0].name}</div>`;
-              params.forEach(param => {
-                result += `<div style="display:flex;align-items:center;">
-                  <span style="display:inline-block;width:10px;height:10px;background-color:${param.color};margin-right:5px;"></span>
-                  <span>${param.seriesName}: ${param.value}次</span>
-                </div>`;
-              });
-              return result;
-            }
-          },
-          grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-          },
-          xAxis: {
-            type: 'category',
-            data: alarmStats.trend.map(item => item.date.substring(5)),
-            axisLine: {
-              lineStyle: {
-                color: '#ddd'
-              }
-            },
-            axisLabel: {
-              color: '#666',
-              interval: 0,
-              rotate: 30
-            }
-          },
-          yAxis: {
-            type: 'value',
-            name: '告警次数',
-            nameTextStyle: {
-              color: '#666'
-            },
-            axisLine: {
-              show: false
-            },
-            axisLabel: {
-              color: '#666'
-            },
-            splitLine: {
-              lineStyle: {
-                color: '#eee'
-              }
-            }
-          },
-          series: [
-            {
-              name: '告警次数',
-              type: 'line',
-              smooth: true,
-              symbol: 'emptyCircle',
-              symbolSize: 8,
-              data: alarmStats.trend.map(item => item.count),
-              itemStyle: {
-                color: '#FF4D4F'
-              },
-              lineStyle: {
-                width: 3,
-                shadowColor: 'rgba(0, 0, 0, 0.2)',
-                shadowBlur: 10
-              },
-              areaStyle: {
-                color: {
-                  type: 'linear',
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                    { offset: 0, color: 'rgba(255, 77, 79, 0.4)' },
-                    { offset: 1, color: 'rgba(255, 77, 79, 0.1)' }
-                  ]
-                }
-              },
-              markPoint: {
-                symbol: 'pin',
-                symbolSize: 40,
-                data: [
-                  { type: 'max', name: '最大值' },
-                  { type: 'min', name: '最小值' }
-                ]
-              }
-            }
-          ]
-        });
-
-        window.addEventListener('resize', () => {
-          alarmTrendChart.resize();
-        });
-      }
-
-      // 结束图表初始化
     }
-
-    // 返回清理函数
-    return () => {
-      // 清理事件监听器和图表实例
-      const charts = [
-        { ref: tempChartRef, name: 'tempChart' },
-        { ref: vibrationChartRef, name: 'vibrationChart' },
-        { ref: faultChartRef, name: 'faultChart' },
-        { ref: deviceHealthChartRef, name: 'deviceHealthChart' },
-        { ref: regionMapChartRef, name: 'regionMapChart' },
-        { ref: alarmTrendChartRef, name: 'alarmTrendChart' }
-      ];
-
-      charts.forEach(chart => {
-        if (chart.ref.current) {
-          try {
-            // 销毁图表实例
-            echarts.getInstanceByDom(chart.ref.current)?.dispose();
-          } catch (error) {
-            console.error(`Error disposing ${chart.name}:`, error);
-          }
-        }
-      });
-    };
   }, [loading, performance]);
 
-  // 渲染预警信息列表
-  const renderWarningList = () => {
+  // 渲染设备事件流
+  const renderEventStream = () => {
+    const filteredEvents = getFilteredEvents();
+
     return (
       <Card
         title={
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <AlertOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
-            <span>实时预警信息</span>
+            <GlobalOutlined style={{ marginRight: 8, color: '#4fc3f7' }} />
+            <span>设备事件流</span>
+            <Badge
+              count={eventData.filter(item => item.status === 'error').length}
+              overflowCount={99}
+              style={{
+                backgroundColor: '#ff4d4f',
+                marginLeft: 12
+              }}
+            />
           </div>
         }
-        extra={<Button type="link" onClick={() => navigate('/alarms')}>查看全部</Button>}
-        bodyStyle={{ padding: '12px 24px', height: '300px', overflow: 'auto' }}
-      >
-        <List
-          itemLayout="horizontal"
-          dataSource={warningList}
-          renderItem={item => (
-            <List.Item
-              actions={[
-                <Button size="small" type="primary" onClick={() => navigate(`/device-detail/${item.id}`)}>
-                  处理
-                </Button>
-              ]}
+        extra={
+          <Space>
+            <Select
+              defaultValue="all"
+              style={{ width: 120 }}
+              onChange={handleEventStatusChange}
+              dropdownMatchSelectWidth={false}
             >
-              <List.Item.Meta
-                avatar={
-                  <Avatar
-                    style={{
-                      backgroundColor:
-                        item.level === 'critical' ? '#FF4D4F' :
-                          item.level === 'warning' ? '#FAAD14' : '#52C41A'
-                    }}
-                    icon={item.level === 'critical' ? <ExclamationCircleOutlined /> : <WarningOutlined />}
-                  />
-                }
-                title={
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <span style={{ marginRight: 8 }}>{item.deviceName}</span>
-                    <Tag
-                      color={item.level === 'critical' ? 'error' : item.level === 'warning' ? 'warning' : 'success'}
-                    >
-                      {item.level === 'critical' ? '严重' : item.level === 'warning' ? '警告' : '提示'}
-                    </Tag>
-                  </div>
-                }
-                description={
-                  <div>
-                    <div>{item.type} - 当前值: {item.value} (阈值: {item.threshold})</div>
-                    <div style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
-                      <ClockCircleOutlined style={{ marginRight: 4 }} />
-                      {item.time}
+              <Option value="all">全部事件</Option>
+              <Option value="normal">正常事件</Option>
+              <Option value="warning">警告事件</Option>
+              <Option value="error">错误事件</Option>
+            </Select>
+            <Button type="link" onClick={() => navigate('/event-history')}>
+              查看全部
+            </Button>
+          </Space>
+        }
+        bodyStyle={{ padding: '12px 0px 12px 5px', height: '360px', overflow: 'auto' }}
+        className="dashboard-card"
+      >
+        <div className="custom-timeline-container">
+          {filteredEvents.map((event, index) => (
+            <div key={index} className="event-timeline-item">
+              <div className="event-time">
+                <div className="event-time-value">{event.time.split(' ')[1]}</div>
+                <div className="event-time-date">{event.time.split(' ')[0]}</div>
+              </div>
+              <div className="event-status-line">
+                <div
+                  className={`event-status-dot ${event.status}`}
+                >
+                  {event.status === 'normal' ? <CheckCircleOutlined /> :
+                    event.status === 'warning' ? <WarningOutlined /> :
+                      <ExclamationCircleOutlined />}
+                </div>
+                <div
+                  className={`event-status-bar ${event.status}`}
+                ></div>
+              </div>
+              <div className="event-content">
+                <Card
+                  className={`event-card ${event.status}`}
+                  size="small"
+                  bordered={false}
+                  style={{
+                    borderLeft: `4px solid ${event.status === 'normal' ? '#52C41A' : event.status === 'warning' ? '#FAAD14' : '#FF4D4F'}`,
+                    backgroundColor: 'rgba(0,0,0,0.02)',
+                    borderRadius: '4px',
+                    padding: '6px',
+                  }}
+                >
+                  <div style={{ marginBottom: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <span style={{ fontWeight: 'bold', marginRight: '8px' }}>{event.deviceName}</span>
+                      <Tag
+                        color={event.status === 'normal' ? 'success' : event.status === 'warning' ? 'warning' : 'error'}
+                        style={{ margin: 0, fontSize: '12px', lineHeight: '16px', padding: '0 4px' }}
+                      >
+                        {event.status === 'normal' ? '正常' : event.status === 'warning' ? '警告' : '错误'}
+                      </Tag>
                     </div>
+                    <Button size="small" type="primary" onClick={() => navigate(`/device-detail/${event.id}`)} style={{ fontSize: '12px', height: '22px', padding: '0 8px' }}>
+                      查看详情
+                    </Button>
                   </div>
-                }
-              />
-            </List.Item>
-          )}
-        />
+                  <div style={{ marginBottom: '4px', fontSize: '13px' }}>{event.content}</div>
+                  <div style={{ fontSize: '12px', color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {event.details}
+                  </div>
+                </Card>
+              </div>
+            </div>
+          ))}
+        </div>
       </Card>
     );
   };
@@ -864,59 +287,61 @@ const Dashboard = () => {
     <Spin spinning={refreshing} tip="刷新中...">
       <div>
         {/* 页面标题和工具栏 */}
-        <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <DashboardOutlined style={{ fontSize: 24, marginRight: 12, color: '#1890FF' }} />
-            <Title level={3} style={{ margin: 0 }}>系统监控中心</Title>
+            <DashboardOutlined style={{ fontSize: 22, marginRight: 10, color: '#1890FF' }} />
+            <Title level={4} style={{ margin: 0 }}>系统监控中心</Title>
           </div>
-          <Space>
-            <Select
-              defaultValue="today"
-              style={{ width: 120 }}
-              onChange={handleTimeRangeChange}
-              prefix={<CalendarOutlined />}
-            >
-              <Option value="today">今日</Option>
-              <Option value="week">本周</Option>
-              <Option value="month">本月</Option>
-              <Option value="quarter">本季度</Option>
-            </Select>
-            <Select
-              defaultValue="all"
-              style={{ width: 120 }}
-              onChange={(value) => setFilterType(value)}
-              dropdownMatchSelectWidth={false}
-            >
-              <Option value="all">全部设备</Option>
-              <Option value="line1">生产线1</Option>
-              <Option value="line2">生产线2</Option>
-              <Option value="line3">生产线3</Option>
-            </Select>
-            <Tooltip title="刷新数据">
-              <Button
-                type="primary"
-                icon={<ReloadOutlined />}
-                onClick={refreshData}
-                loading={refreshing}
-              />
-            </Tooltip>
-            <Tooltip title="设置">
-              <Button
-                icon={<SettingOutlined />}
-                onClick={() => navigate('/settings')}
-              />
-            </Tooltip>
-          </Space>
+          <div>
+            <Space>
+              <Select
+                defaultValue="today"
+                style={{ width: 120 }}
+                onChange={handleTimeRangeChange}
+                prefix={<CalendarOutlined />}
+              >
+                <Option value="today">今日</Option>
+                <Option value="week">本周</Option>
+                <Option value="month">本月</Option>
+                <Option value="quarter">本季度</Option>
+              </Select>
+              <Select
+                defaultValue="all"
+                style={{ width: 120 }}
+                onChange={(value) => setFilterType(value)}
+                dropdownMatchSelectWidth={false}
+              >
+                <Option value="all">全部设备</Option>
+                <Option value="line1">生产线1</Option>
+                <Option value="line2">生产线2</Option>
+                <Option value="line3">生产线3</Option>
+              </Select>
+              <Tooltip title="刷新数据">
+                <Button
+                  type="primary"
+                  icon={<ReloadOutlined />}
+                  onClick={refreshData}
+                  loading={refreshing}
+                />
+              </Tooltip>
+              <Tooltip title="设置">
+                <Button
+                  icon={<SettingOutlined />}
+                  onClick={() => navigate('/settings')}
+                />
+              </Tooltip>
+            </Space>
+          </div>
         </div>
 
         {/* 设备状态概览卡片 */}
-        <Row gutter={[16, 16]}>
+        <Row gutter={[12, 12]}>
           <Col xs={24} sm={24} md={24} lg={24} xl={24}>
             <Card
-              bodyStyle={{ padding: '24px' }}
+              bodyStyle={{ padding: '16px' }}
               className="dashboard-card"
               title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', padding: '8px 0' }}>
                   <DesktopOutlined style={{ marginRight: 8, color: '#1890FF' }} />
                   <span>设备状态概览</span>
                 </div>
@@ -999,8 +424,8 @@ const Dashboard = () => {
           </Col>
         </Row>
 
-        {/* 图表区域 - 第一行 */}
-        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
+        {/* 图表和事件流区域 */}
+        <Row gutter={[12, 12]} style={{ marginTop: '12px' }}>
           <Col xs={24} sm={24} md={12} lg={12} xl={12}>
             <Card
               className="dashboard-card"
@@ -1017,87 +442,7 @@ const Dashboard = () => {
             </Card>
           </Col>
           <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-            <Card
-              className="dashboard-card"
-              title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <AreaChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
-                  <span>告警趋势</span>
-                </div>
-              }
-              extra={<Button type="link" size="small" onClick={() => navigate('/alarms')}>查看详情</Button>}
-              bodyStyle={{ padding: '12px', height: '360px' }}
-            >
-              <div ref={alarmTrendChartRef} style={{ height: '320px', width: '100%' }} />
-            </Card>
-          </Col>
-        </Row>
-
-        {/* 图表区域 - 第二行 */}
-        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
-          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-            <Card
-              className="dashboard-card"
-              title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <EnvironmentOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                  <span>区域设备分布</span>
-                </div>
-              }
-              extra={<Button type="link" size="small" onClick={() => navigate('/regions')}>查看详情</Button>}
-              bodyStyle={{ padding: '12px', height: '360px' }}
-            >
-              <div ref={regionMapChartRef} style={{ height: '320px', width: '100%' }} />
-            </Card>
-          </Col>
-          <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-            {renderWarningList()}
-          </Col>
-        </Row>
-
-        {/* 图表区域 - 第三行 */}
-        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
-          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-            <Card
-              className="dashboard-card"
-              title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <LineChartOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                  <span>设备温度趋势</span>
-                </div>
-              }
-              bodyStyle={{ padding: '12px', height: '360px' }}
-            >
-              <div ref={tempChartRef} style={{ height: '320px', width: '100%' }} />
-            </Card>
-          </Col>
-          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-            <Card
-              className="dashboard-card"
-              title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <LineChartOutlined style={{ marginRight: 8, color: '#FAAD14' }} />
-                  <span>设备振动趋势</span>
-                </div>
-              }
-              bodyStyle={{ padding: '12px', height: '360px' }}
-            >
-              <div ref={vibrationChartRef} style={{ height: '320px', width: '100%' }} />
-            </Card>
-          </Col>
-          <Col xs={24} sm={24} md={8} lg={8} xl={8}>
-            <Card
-              className="dashboard-card"
-              title={
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <BarChartOutlined style={{ marginRight: 8, color: '#FF4D4F' }} />
-                  <span>故障次数统计</span>
-                </div>
-              }
-              bodyStyle={{ padding: '12px', height: '360px' }}
-            >
-              <div ref={faultChartRef} style={{ height: '320px', width: '100%' }} />
-            </Card>
+            {renderEventStream()}
           </Col>
         </Row>
       </div>
@@ -1121,9 +466,114 @@ const Dashboard = () => {
         .dashboard-card:hover {
           box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
+        .event-card {
+          transition: all 0.3s;
+          width: 100%;
+        }
+        .event-card:hover {
+          transform: translateX(5px);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .event-card.normal:hover {
+          border-left-color: #52C41A;
+        }
+        .event-card.warning:hover {
+          border-left-color: #FAAD14;
+        }
+        .event-card.error:hover {
+          border-left-color: #FF4D4F;
+        }
+
+        /* 自定义时间轴样式 */
+        .custom-timeline-container {
+          padding: 0;
+          margin: 0;
+        }
+        
+        .event-timeline-item {
+          display: flex;
+          padding-bottom: 12px;
+          position: relative;
+        }
+        
+        .event-time {
+          width: 80px;
+          padding-right: 5px;
+          text-align: right;
+          flex-shrink: 0;
+        }
+        
+        .event-time-value {
+          font-weight: bold;
+          font-size: 14px;
+        }
+        
+        .event-time-date {
+          font-size: 12px;
+          color: #999;
+        }
+        
+        .event-status-line {
+          width: 30px;
+          position: relative;
+          flex-shrink: 0;
+        }
+        
+        .event-status-dot {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 12px;
+          color: white;
+        }
+        
+        .event-status-dot.normal {
+          background-color: #52C41A;
+        }
+        
+        .event-status-dot.warning {
+          background-color: #FAAD14;
+        }
+        
+        .event-status-dot.error {
+          background-color: #FF4D4F;
+        }
+        
+        .event-status-bar {
+          position: absolute;
+          left: 50%;
+          top: 20px;
+          bottom: 0;
+          width: 2px;
+          transform: translateX(-50%);
+        }
+        
+        .event-status-bar.normal {
+          background-color: #52C41A;
+        }
+        
+        .event-status-bar.warning {
+          background-color: #FAAD14;
+        }
+        
+        .event-status-bar.error {
+          background-color: #FF4D4F;
+        }
+        
+        .event-content {
+          flex-grow: 1;
+          padding-left: 10px;
+          padding-right: 5px;
+        }
       `}</style>
     </Spin>
   );
-}
+};
 
 export default Dashboard;

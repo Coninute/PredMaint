@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Layout, Menu, theme, Avatar, Dropdown, Space, Button } from 'antd';
+import { useState, useEffect } from 'react';
+import { Layout, Menu, theme, Avatar, Dropdown, Space, Button, Typography } from 'antd';
 import {
   DashboardOutlined,
   DesktopOutlined,
@@ -16,18 +16,33 @@ import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import BigScreen from '../../pages/BigScreen';
 
 const { Header, Sider, Content } = Layout;
+const { Text } = Typography;
 
 const MainLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [bigScreenVisible, setBigScreenVisible] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date().toLocaleString());
   const navigate = useNavigate();
   const location = useLocation();
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
+  // 检查用户是否已登录
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+    }
+  }, [navigate]);
+
   // 菜单项配置
   const menuItems = [
+    {
+      key: 'bigscreen',
+      icon: <FullscreenOutlined />,
+      label: '可视化大屏',
+    },
     {
       key: '/',
       icon: <DashboardOutlined />,
@@ -55,17 +70,49 @@ const MainLayout = () => {
     },
   ];
 
+  // 处理退出登录
+  const handleLogout = () => {
+    // 清除token和过期时间
+    localStorage.removeItem('token');
+    localStorage.removeItem('tokenExpiration');
+    // 跳转到登录页
+    navigate('/login');
+  };
+
   // 用户信息下拉菜单
   const userMenu = (
     <Menu>
-      <Menu.Item key="logout" icon={<LogoutOutlined />} onClick={() => {
-        // 退出登录逻辑
-        window.location.href = '/login';
-      }}>
+      <Menu.Item key="logout" icon={<LogoutOutlined />} onClick={handleLogout}>
         退出登录
       </Menu.Item>
     </Menu>
   );
+
+  // 处理菜单点击事件
+  const handleMenuClick = ({ key }) => {
+    if (key === 'bigscreen') {
+      setBigScreenVisible(true);
+    } else {
+      navigate(key);
+    }
+  };
+
+  // 更新当前时间
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date().toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
@@ -86,7 +133,7 @@ const MainLayout = () => {
         }}
       >
         <div style={{
-          height: 64,
+          height: 48,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -102,13 +149,13 @@ const MainLayout = () => {
             {collapsed ? 'PDM' : '设备预测性维护系统'}
           </h1>
         </div>
-        <div style={{ height: 'calc(100vh - 64px)', overflow: 'auto' }}>
+        <div style={{ height: 'calc(100vh - 48px)', overflow: 'auto' }}>
           <Menu
             theme="light"
             mode="inline"
             selectedKeys={[location.pathname]}
             items={menuItems}
-            onClick={({ key }) => navigate(key)}
+            onClick={handleMenuClick}
           />
         </div>
       </Sider>
@@ -117,11 +164,11 @@ const MainLayout = () => {
           style={{
             background: colorBgContainer,
             padding: 0,
-            boxShadow: '0 2px 8px #f0f1f2',
+            boxShadow: '0 1px 4px #f0f1f2',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            height: 56,
+            height: 48,
             position: 'sticky',
             top: 0,
             zIndex: 1,
@@ -132,17 +179,14 @@ const MainLayout = () => {
             type="text"
             icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             onClick={() => setCollapsed(!collapsed)}
-            style={{ fontSize: '20px', width: 56, height: 56 }}
+            style={{ fontSize: '18px', width: 48, height: 48 }}
           />
-          {/* 大屏模式按钮 */}
-          <Button
-            type="primary"
-            icon={<FullscreenOutlined />}
-            onClick={() => setBigScreenVisible(true)}
-            style={{ marginRight: 16 }}
-          >
-            可视化大屏
-          </Button>
+
+          {/* 当前时间显示 */}
+          <div className="current-time">
+            <Text style={{ fontSize: '16px', fontWeight: 500, color: '#1890ff' }}>{currentTime}</Text>
+          </div>
+
           {/* 用户信息展示模块 */}
           <div style={{ marginRight: 32 }}>
             <Dropdown overlay={userMenu} placement="bottomRight">
@@ -154,12 +198,12 @@ const MainLayout = () => {
           </div>
         </Header>
         <Content style={{
-          margin: '24px 16px',
-          padding: 24,
+          margin: '6px 12px',
+          padding: '10px 12px',
           background: colorBgContainer,
           borderRadius: borderRadiusLG,
-          minHeight: 'calc(100vh - 104px)', /* 100vh - header height - margins */
-          height: 'calc(100vh - 104px)',
+          minHeight: 'calc(100vh - 60px)', /* 100vh - header height - reduced margins */
+          height: 'calc(100vh - 60px)',
           overflow: 'auto'
         }}>
           <Outlet />
@@ -192,6 +236,17 @@ const MainLayout = () => {
         }
         ::-webkit-scrollbar-thumb:hover {
           background: rgba(0, 0, 0, 0.3);
+        }
+        /* 时间显示样式 */
+        .current-time {
+          flex: 1;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background-color: rgba(24, 144, 255, 0.05);
+          padding: 4px 12px;
+          border-radius: 4px;
+          margin: 0 20px;
         }
       `}</style>
     </Layout>
