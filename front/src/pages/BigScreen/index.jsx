@@ -22,6 +22,9 @@ import {
   mockMapData
 } from './data.js';
 
+// 导入视频和图片资源
+import factoryVideo from '../../assets/factory.mp4';
+
 // 导入子组件
 import Header from './components/Header';
 import DeviceMap from './components/DeviceMap';
@@ -114,11 +117,28 @@ const BigScreen = ({ visible, onClose }) => {
         <div className="big-screen-content">
           {/* 左侧区域 */}
           <div className="left-panel">
-            <KeyMetrics metrics={mockKeyMetrics} />
+            <div className="metrics-section">
+              <div className="panel-title">设备情况</div>
+              <KeyMetrics metrics={mockKeyMetrics} />
+            </div>
             {/* 实时视频模块 */}
             <div className="realtime-video-container">
               <div className="panel-title">实时视频</div>
-              <video className="realtime-video" src="" controls poster="/video-cover.jpg" style={{ width: '100%', borderRadius: '6px', background: '#000' }}>
+              <video
+                className="realtime-video"
+                src={factoryVideo}
+                autoPlay
+                loop
+                muted
+                controls
+                style={{
+                  width: '100%',
+                  height: '170px',
+                  objectFit: 'cover',
+                  borderRadius: '6px',
+                  background: '#000'
+                }}
+              >
                 您的浏览器不支持视频播放。
               </video>
               {/* 可扩展摄像头切换等功能 */}
@@ -138,15 +158,21 @@ const BigScreen = ({ visible, onClose }) => {
 
           {/* 中间区域 */}
           <div className="center-panel">
-            <DeviceMap
-              devices={mockDeviceLocations}
-              onDeviceClick={handleDeviceClick}
-            />
-            <TimeSeriesChart
-              data={mockTimeSeriesData}
-              timeRange={timeRange}
-              onTimeRangeChange={handleTimeRangeChange}
-            />
+            <div className="center-flex-col">
+              <div className="center-area1">
+                <DeviceMap
+                  devices={mockDeviceLocations}
+                  onDeviceClick={handleDeviceClick}
+                />
+              </div>
+              <div className="center-area2">
+                <TimeSeriesChart
+                  data={mockTimeSeriesData}
+                  timeRange={timeRange}
+                  onTimeRangeChange={handleTimeRangeChange}
+                />
+              </div>
+            </div>
           </div>
 
           {/* 右侧区域 */}

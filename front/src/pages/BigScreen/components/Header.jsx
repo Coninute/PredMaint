@@ -9,7 +9,6 @@ const Header = ({ title, currentTime, apiStatus }) => {
       </div>
       
       <div className="header-title">
-        <img src="/logo.svg" alt="Logo" width="32" height="32" />
         <h1>{title}</h1>
       </div>
       

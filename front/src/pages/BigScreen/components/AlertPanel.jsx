@@ -4,14 +4,14 @@ import { WarningOutlined, ExclamationCircleOutlined, AlertOutlined, BellOutlined
 
 const AlertPanel = ({ alerts, onAlertClick }) => {
   const [animatedAlerts, setAnimatedAlerts] = useState([]);
-  
+
   // 添加动画效果，新的预警会闪烁
   useEffect(() => {
     setAnimatedAlerts(alerts.map(alert => ({
       ...alert,
       isNew: alert.level === 'high' // 高级预警会有闪烁效果
     })));
-    
+
     // 5秒后停止闪烁
     const timer = setTimeout(() => {
       setAnimatedAlerts(prev => prev.map(alert => ({
@@ -19,7 +19,7 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
         isNew: false
       })));
     }, 5000);
-    
+
     return () => clearTimeout(timer);
   }, [alerts]);
   // 根据预警等级获取图标
@@ -72,35 +72,36 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
           <span>故障预警</span>
         </div>
         <Tooltip title={`${alerts.filter(alert => alert.level === 'high').length} 个高级预警`}>
-          <Badge 
-            count={alerts.filter(alert => alert.level === 'high').length} 
-            overflowCount={99} 
-            style={{ backgroundColor: '#ff4d4f', boxShadow: '0 0 10px rgba(255, 77, 79, 0.5)' }} 
+          <Badge
+            count={alerts.filter(alert => alert.level === 'high').length}
+            overflowCount={99}
+            style={{ backgroundColor: '#ff4d4f', boxShadow: '0 0 10px rgba(255, 77, 79, 0.5)' }}
           />
         </Tooltip>
       </div>
-      
+
       <div className="alert-list custom-scrollbar">
         {animatedAlerts.map((alert) => (
-          <div 
-            key={alert.id} 
+          <div
+            key={alert.id}
             className={`alert-item ${alert.level} ${alert.isNew ? 'alert-new' : ''}`}
             onClick={() => onAlertClick && onAlertClick({ id: alert.deviceId, name: alert.deviceName })}
           >
             <div className="alert-item-header">
               <span className="device-name">{alert.deviceName}</span>
-              <Tag color={getAlertTagColor(alert.level)} className="alert-tag">
+              <Tag className={`alert-tag ${getAlertTagColor(alert.level)}`}>
                 {getAlertLevelText(alert.level)}级预警
               </Tag>
             </div>
-            
+
             <div className="alert-item-content">
-              {getAlertIcon(alert.level)}
-              <span className="alert-type">{alert.type}</span>
-            </div>
-            
-            <div className="alert-item-time">
-              {alert.time}
+              <div className="alert-info">
+                {getAlertIcon(alert.level)}
+                <span className="alert-type">{alert.type}</span>
+              </div>
+              <div className="alert-item-time">
+                {alert.time.split(' ')[1]}
+              </div>
             </div>
           </div>
         ))}
