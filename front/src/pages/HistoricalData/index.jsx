@@ -409,7 +409,7 @@ const HistoricalData = () => {
                       </Select>
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={7}>
                     <Form.Item label="日期范围" required>
                       <RangePicker
                         showTime
@@ -418,7 +418,7 @@ const HistoricalData = () => {
                       />
                     </Form.Item>
                   </Col>
-                  <Col span={4}>
+                  <Col span={3}>
                     <Form.Item label="时间粒度">
                       <Select
                         value={timeGranularity}
@@ -431,7 +431,7 @@ const HistoricalData = () => {
                       </Select>
                     </Form.Item>
                   </Col>
-                  <Col span={4}>
+                  <Col span={3}>
                     <Form.Item label="数据类型">
                       <Select
                         value={dataType}
@@ -444,14 +444,12 @@ const HistoricalData = () => {
                       </Select>
                     </Form.Item>
                   </Col>
-                </Row>
-
-                <Row>
-                  <Col span={24} style={{ textAlign: 'right' }}>
+                  <Col span={3} style={{ textAlign: 'right' }}>
                     <Button
                       type="primary"
                       icon={<SearchOutlined />}
                       onClick={handleSearch}
+                      style={{ width: 100, marginTop: 0 }}
                     >
                       查询
                     </Button>

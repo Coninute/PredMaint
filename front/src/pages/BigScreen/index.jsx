@@ -23,7 +23,7 @@ import {
 } from './data.js';
 
 // 导入视频和图片资源
-import factoryVideo from '../../assets/factory.mp4';
+import factoryVideo from '@/assets/factory.mp4';
 
 // 导入子组件
 import Header from './components/Header';

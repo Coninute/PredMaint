@@ -40,6 +40,7 @@ const DeviceMonitoring = () => {
   const [loading, setLoading] = useState(false);
   const [timeRange, setTimeRange] = useState('1h');
   const [maintenanceVisible, setMaintenanceVisible] = useState(false);
+  const [detailModalVisible, setDetailModalVisible] = useState(false);
 
   const temperatureChartRef = useRef(null);
   const vibrationChartRef = useRef(null);
@@ -62,6 +63,7 @@ const DeviceMonitoring = () => {
   const handleDeviceSelect = (device) => {
     setSelectedDevice(device);
     setDeviceDetail(mockDeviceDetail); // 使用静态数据
+    setDetailModalVisible(true);
   };
 
   // 初始化图表
@@ -562,7 +564,7 @@ const DeviceMonitoring = () => {
       </Row>
 
       <Row gutter={[16, 16]}>
-        <Col span={8}>
+        <Col span={24}>
           <Card title="设备列表" bordered={false}>
             <Table
               dataSource={deviceList}
@@ -577,22 +579,29 @@ const DeviceMonitoring = () => {
             />
           </Card>
         </Col>
-        <Col span={16}>
-          <Card
-            title="设备详情"
-            variant="outlined"
-            style={{ marginBottom: 16 }}
-          >
-            {loading ? (
-              <div style={{ textAlign: 'center', padding: '20px' }}>
-                <Spin />
-              </div>
-            ) : (
-              renderDetailPanel()
-            )}
-          </Card>
-        </Col>
       </Row>
+
+      <Modal
+        title="设备详情"
+        open={detailModalVisible}
+        onCancel={() => setDetailModalVisible(false)}
+        footer={null}
+        width="80vw"
+        style={{ height: '80vh' }}
+        bodyStyle={{
+          overflow: 'auto',
+          height: 'calc(70vh - 108px)',
+          padding: '16px 24px'
+        }}
+      >
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '20px' }}>
+            <Spin />
+          </div>
+        ) : (
+          renderDetailPanel()
+        )}
+      </Modal>
 
       <Modal
         title="设备维护"

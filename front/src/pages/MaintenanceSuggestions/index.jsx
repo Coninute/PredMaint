@@ -55,6 +55,7 @@ const MaintenanceSuggestions = () => {
   const [loading, setLoading] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
 
   useEffect(() => {
     setLoading(false);
@@ -64,6 +65,12 @@ const MaintenanceSuggestions = () => {
   const handleSuggestionSelect = (suggestion) => {
     setSelectedSuggestion(suggestion);
     setMaintenanceDetail(mockMaintenanceDetail); // 使用静态数据
+    setIsDetailModalVisible(true);
+  };
+
+  // Modal关闭处理函数
+  const handleModalClose = () => {
+    setIsDetailModalVisible(false);
   };
 
   // 表格列定义
@@ -573,27 +580,60 @@ const MaintenanceSuggestions = () => {
                 </Row>
 
                 <Row gutter={[16, 16]}>
-                  <Col span={24} style={{ height: '50vh' }}>
-                    <Card title="维护建议列表" bordered={false} style={{ height: '100%' }}>
+                  <Col span={24}>
+                    <Card title="维护建议列表" bordered={false}>
                       <Table
                         columns={suggestionColumns}
                         dataSource={suggestions}
                         rowKey="id"
                         pagination={{ pageSize: 10 }}
-                        scroll={{ x: 'max-content', y: 'calc(50vh - 160px)' }}
+                        scroll={{ x: 'max-content', y: 'calc(70vh - 260px)' }}
                         size="small"
-                        rowClassName={(record) => record.id === selectedSuggestion ? 'ant-table-row-selected' : ''}
+                        rowClassName={(record) => record.id === selectedSuggestion?.id ? 'ant-table-row-selected' : ''}
                         onRow={(record) => ({
                           onClick: () => handleSuggestionSelect(record),
                         })}
                       />
                     </Card>
                   </Col>
-
-                  <Col span={24} style={{ height: '50vh' }}>
-                    {renderSuggestionDetail()}
-                  </Col>
                 </Row>
+
+                {/* 维护建议详情弹窗 */}
+                <Modal
+                  title="维护建议详情"
+                  open={isDetailModalVisible}
+                  onCancel={handleModalClose}
+                  width="70vw"
+                  style={{ top: 20 }}
+                  bodyStyle={{ height: '80vh', overflow: 'auto' }}
+                  footer={[
+                    <Button key="close" onClick={handleModalClose}>
+                      关闭
+                    </Button>,
+                    <Button 
+                      key="export" 
+                      icon={<FilePdfOutlined />}
+                      onClick={() => {
+                        message.success('维护报告导出成功');
+                      }}
+                    >
+                      导出报告
+                    </Button>,
+                    <Button
+                      key="notify"
+                      type="primary"
+                      icon={<BellOutlined />}
+                      onClick={() => {
+                        message.success('通知已发送');
+                        handleModalClose();
+                      }}
+                    >
+                      发送通知
+                    </Button>
+                  ]}
+                >
+                  {renderSuggestionDetail()}
+                </Modal>
               </TabPane>
 
               <TabPane
