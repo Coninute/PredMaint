@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline } from 'antd';
+import './index.css'; // 添加自定义样式文件
 import {
   ArrowUpOutlined,
   WarningOutlined,
@@ -47,6 +48,44 @@ const mockEventData = [
 ];
 
 const Dashboard = () => {
+  // 工业风格的颜色定义
+  const INDUSTRIAL_COLORS = {
+    primary: '#34495E',
+    secondary: '#7F8C8D',
+    success: '#2ECC71',
+    warning: '#F1C40F',
+    error: '#E74C3C',
+    info: '#3498DB',
+    background: '#F5F6FA',
+    cardBackground: '#ECF0F1',
+    metal: '#BDC3C7',
+    darkMetal: '#2C3E50'
+  };
+
+  const getIndustrialStyle = (type) => {
+    switch(type) {
+      case 'normal':
+        return INDUSTRIAL_COLORS.success;
+      case 'warning':
+        return INDUSTRIAL_COLORS.warning;
+      case 'error':
+        return INDUSTRIAL_COLORS.error;
+      default:
+        return INDUSTRIAL_COLORS.primary;
+    }
+  };
+
+  const getCardStyle = () => ({
+    backgroundColor: INDUSTRIAL_COLORS.cardBackground,
+    boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
+    borderRadius: '8px',
+    border: '1px solid #D5D8DC'
+  });
+
+  const getTextStyle = (color = INDUSTRIAL_COLORS.primary) => ({
+    color: color,
+    fontFamily: 'Arial, sans-serif'
+  });
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(mockDashboardStats);
@@ -250,7 +289,6 @@ const Dashboard = () => {
                   size="small"
                   bordered={false}
                   style={{
-                    borderLeft: `4px solid ${event.status === 'normal' ? '#52C41A' : event.status === 'warning' ? '#FAAD14' : '#FF4D4F'}`,
                     backgroundColor: 'rgba(0,0,0,0.02)',
                     borderRadius: '4px',
                     padding: '6px',
@@ -340,6 +378,12 @@ const Dashboard = () => {
             <Card
               bodyStyle={{ padding: '16px' }}
               className="dashboard-card"
+              style={{
+                backgroundColor: '#f7f7f7',
+                border: '1px solid #ddd',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.09)',
+              }}
               title={
                 <div style={{ display: 'flex', alignItems: 'center', padding: '8px 0' }}>
                   <DesktopOutlined style={{ marginRight: 8, color: '#1890FF' }} />
@@ -354,7 +398,7 @@ const Dashboard = () => {
                       title={<div style={{ fontSize: '16px', color: '#666' }}>设备总数</div>}
                       value={stats.totalDevices}
                       prefix={<DesktopOutlined style={{ color: '#1890FF' }} />}
-                      valueStyle={{ color: '#1890FF', fontSize: '28px' }}
+                      valueStyle={{ color: INDUSTRIAL_COLORS.primary, fontSize: '28px' }}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
                       较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 5.2%</span>
@@ -367,7 +411,7 @@ const Dashboard = () => {
                       title={<div style={{ fontSize: '16px', color: '#666' }}>在线设备</div>}
                       value={stats.onlineDevices}
                       prefix={<CheckCircleOutlined style={{ color: '#52C41A' }} />}
-                      valueStyle={{ color: '#52C41A', fontSize: '28px' }}
+                      valueStyle={{ color: INDUSTRIAL_COLORS.success, fontSize: '28px' }}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
                       在线率 <span style={{ color: '#52C41A' }}>{Math.round((stats.onlineDevices / stats.totalDevices) * 100)}%</span>
@@ -380,7 +424,7 @@ const Dashboard = () => {
                       title={<div style={{ fontSize: '16px', color: '#666' }}>故障设备</div>}
                       value={stats.warningDevices}
                       prefix={<WarningOutlined style={{ color: '#FF4D4F' }} />}
-                      valueStyle={{ color: '#FF4D4F', fontSize: '28px' }}
+                      valueStyle={{ color: INDUSTRIAL_COLORS.error, fontSize: '28px' }}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
                       故障率 <span style={{ color: '#FF4D4F' }}>{Math.round((stats.warningDevices / stats.totalDevices) * 100)}%</span>
@@ -395,7 +439,7 @@ const Dashboard = () => {
                       suffix="%"
                       precision={1}
                       prefix={<ThunderboltOutlined style={{ color: '#722ED1' }} />}
-                      valueStyle={{ color: '#722ED1', fontSize: '28px' }}
+                      valueStyle={{ color: INDUSTRIAL_COLORS.info, fontSize: '28px' }}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
                       较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 1.8%</span>

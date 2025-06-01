@@ -68,8 +68,8 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
   return (
     <div className="alert-panel-container">
       <div className="panel-title">
-        <BellOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
-        <span>故障预警</span>
+        <BellOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#333' }} />
+        <span style={{ color: '#333', fontWeight: 'bold' }}>故障预警</span>
         <Badge
           count={alerts.filter(alert => alert.level === 'high').length}
           overflowCount={99}
@@ -88,7 +88,7 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
             onClick={() => onAlertClick && onAlertClick({ id: alert.deviceId, name: alert.deviceName })}
           >
             <div className="alert-item-header">
-              <span className="device-name">{alert.deviceName}</span>
+              <span className="device-name" style={{ color: '#333' }}>{alert.deviceName}</span>
               <Tag className={`alert-tag ${getAlertTagColor(alert.level)}`}>
                 {getAlertLevelText(alert.level)}级预警
               </Tag>
@@ -97,7 +97,7 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
             <div className="alert-item-content">
               <div className="alert-info">
                 {getAlertIcon(alert.level)}
-                <span className="alert-type">{alert.type}</span>
+                <span className="alert-type" style={{ color: '#333' }}>{alert.type}</span>
               </div>
               <div className="alert-item-time">
                 {alert.time.split(' ')[1]}

@@ -48,7 +48,7 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
       legend: {
         data: ['温度', '振动'],
         textStyle: {
-          color: '#fff'
+          color: '#333'
         },
         right: 10,
         top: 0
@@ -60,11 +60,11 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
           data: data.timestamps,
           axisLine: {
             lineStyle: {
-              color: 'rgba(255, 255, 255, 0.3)'
+              color: '#333'
             }
           },
           axisLabel: {
-            color: 'rgba(255, 255, 255, 0.7)'
+            color: '#333'
           }
         }
       ],
@@ -73,23 +73,23 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
           type: 'value',
           name: '温度 (°C)',
           nameTextStyle: {
-            color: 'rgba(255, 255, 255, 0.7)'
+            color: '#333'
           },
           min: 0,
           max: 100,
           interval: 20,
           axisLine: {
             lineStyle: {
-              color: 'rgba(255, 255, 255, 0.3)'
+              color: '#333'
             }
           },
           axisLabel: {
-            color: 'rgba(255, 255, 255, 0.7)',
+            color: '#333',
             formatter: '{value} °C'
           },
           splitLine: {
             lineStyle: {
-              color: 'rgba(255, 255, 255, 0.1)'
+              color: 'rgba(51, 51, 51, 0.2)'
             }
           }
         },
@@ -97,18 +97,18 @@ const TimeSeriesChart = ({ data, timeRange, onTimeRangeChange }) => {
           type: 'value',
           name: '振动 (m/s²)',
           nameTextStyle: {
-            color: 'rgba(255, 255, 255, 0.7)'
+            color: '#333'
           },
           min: 0,
           max: 10,
           interval: 2,
           axisLine: {
             lineStyle: {
-              color: 'rgba(255, 255, 255, 0.3)'
+              color: '#333'
             }
           },
           axisLabel: {
-            color: 'rgba(255, 255, 255, 0.7)',
+            color: '#333',
             formatter: '{value} m/s²'
           },
           splitLine: {

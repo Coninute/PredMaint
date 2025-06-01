@@ -11,10 +11,7 @@ const DeviceMap = ({ devices, onDeviceClick }) => {
           设备地理分布
         </div>
       </div>
-      <div
-        className="device-map"
-        style={{height : 'calc(100% - 30px)' }}
-      >
+      <div className="device-map" style={{height : 'calc(100% - 30px)' }}>
         {/* 工厂图片 */}
         <img
           src={factoryImg}
