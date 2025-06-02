@@ -13,8 +13,6 @@ import {
   Typography,
 } from 'antd';
 import {
-  ReloadOutlined,
-  DownloadOutlined,
   FilterOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
@@ -401,8 +399,6 @@ const DeviceMonitoring = () => {
       content: '数据导出功能正在开发中...',
     });
   };
-
-
 
   return (
     <div style={{ padding: 16 }}>

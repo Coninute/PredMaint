@@ -6,17 +6,14 @@ import {
   WarningOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  SyncOutlined,
-  DesktopOutlined,
   ReloadOutlined,
-  CalendarOutlined,
-  BellOutlined,
-  SettingOutlined,
   DashboardOutlined,
   ThunderboltOutlined,
   PieChartOutlined,
   GlobalOutlined,
-  ClockCircleOutlined
+  DesktopOutlined,
+  CalendarOutlined,
+  SettingOutlined
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
 import { useNavigate } from 'react-router-dom';

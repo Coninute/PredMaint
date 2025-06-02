@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Modal,
   Spin,
@@ -11,7 +11,6 @@ import {
   Button,
   Typography,
   Divider,
-  Table,
   Statistic,
   Progress
 } from 'antd';
@@ -49,13 +48,8 @@ const DeviceDetailModal = ({
   const pressureChartRef = useRef(null);
   const humidityChartRef = useRef(null);
 
-  // 添加模拟数据的状态
-  const [mockData, setMockData] = useState(generateMockDataset(timeRange));
-
-  // 当timeRange改变时重新生成模拟数据
-  useEffect(() => {
-    setMockData(generateMockDataset(timeRange));
-  }, [timeRange]);
+  // 添加模拟数据
+  const mockData = generateMockDataset(timeRange);
 
   // 初始化新增的图表
   useEffect(() => {

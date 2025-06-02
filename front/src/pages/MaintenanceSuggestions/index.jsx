@@ -11,7 +11,7 @@ import {
   Badge,
   Tabs
 } from 'antd';
-import { ExclamationCircleOutlined, HistoryOutlined, ToolOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, ToolOutlined, HistoryOutlined } from '@ant-design/icons';
 import { mockMaintenanceSuggestions, mockMaintenanceDetail, mockMaintenanceHistory } from './mockData';
 import MaintenanceDetailModal from './components/MaintenanceDetailModal';
 
