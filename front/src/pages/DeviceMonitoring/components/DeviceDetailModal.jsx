@@ -48,15 +48,15 @@ const DeviceDetailModal = ({
   const efficiencyChartRef = useRef(null);
   const pressureChartRef = useRef(null);
   const humidityChartRef = useRef(null);
-  
+
   // 添加模拟数据的状态
   const [mockData, setMockData] = useState(generateMockDataset(timeRange));
-  
+
   // 当timeRange改变时重新生成模拟数据
   useEffect(() => {
     setMockData(generateMockDataset(timeRange));
   }, [timeRange]);
-  
+
   // 初始化新增的图表
   useEffect(() => {
     if (!loading && visible && mockData) {
@@ -99,7 +99,7 @@ const DeviceDetailModal = ({
             smooth: true,
             markLine: {
               data: [
-                {yAxis: mockData.power.warning, lineStyle: {color: '#FF4D4F'}, label: {formatter: '警戒线'}}
+                { yAxis: mockData.power.warning, lineStyle: { color: '#FF4D4F' }, label: { formatter: '警戒线' } }
               ]
             },
             lineStyle: {
@@ -121,7 +121,7 @@ const DeviceDetailModal = ({
             }
           }]
         });
-        
+
         // 监听窗口大小变化
         const handleResize = () => powerChart.resize();
         window.addEventListener('resize', handleResize);
@@ -132,7 +132,7 @@ const DeviceDetailModal = ({
       }
     }
   }, [loading, visible, mockData]);
-  
+
   // 初始化效率图表
   useEffect(() => {
     if (!loading && visible && mockData && efficiencyChartRef.current) {
@@ -173,7 +173,7 @@ const DeviceDetailModal = ({
           smooth: true,
           markLine: {
             data: [
-              {yAxis: mockData.efficiency.warning, lineStyle: {color: '#FAAD14'}, label: {formatter: '警戒线'}}
+              { yAxis: mockData.efficiency.warning, lineStyle: { color: '#FAAD14' }, label: { formatter: '警戒线' } }
             ]
           },
           lineStyle: {
@@ -195,7 +195,7 @@ const DeviceDetailModal = ({
           }
         }]
       });
-      
+
       const handleResize = () => efficiencyChart.resize();
       window.addEventListener('resize', handleResize);
       return () => {
@@ -204,7 +204,7 @@ const DeviceDetailModal = ({
       };
     }
   }, [loading, visible, mockData]);
-  
+
   // 初始化压力图表
   useEffect(() => {
     if (!loading && visible && mockData && pressureChartRef.current) {
@@ -243,8 +243,8 @@ const DeviceDetailModal = ({
           smooth: true,
           markLine: {
             data: [
-              {yAxis: mockData.pressure.warning, lineStyle: {color: '#FAAD14'}, label: {formatter: '警戒线'}},
-              {yAxis: mockData.pressure.alert, lineStyle: {color: '#FF4D4F'}, label: {formatter: '报警线'}}
+              { yAxis: mockData.pressure.warning, lineStyle: { color: '#FAAD14' }, label: { formatter: '警戒线' } },
+              { yAxis: mockData.pressure.alert, lineStyle: { color: '#FF4D4F' }, label: { formatter: '报警线' } }
             ]
           },
           lineStyle: {
@@ -266,7 +266,7 @@ const DeviceDetailModal = ({
           }
         }]
       });
-      
+
       const handleResize = () => pressureChart.resize();
       window.addEventListener('resize', handleResize);
       return () => {
@@ -275,7 +275,7 @@ const DeviceDetailModal = ({
       };
     }
   }, [loading, visible, mockData]);
-  
+
   // 初始化湿度图表
   useEffect(() => {
     if (!loading && visible && mockData && humidityChartRef.current) {
@@ -314,7 +314,7 @@ const DeviceDetailModal = ({
           smooth: true,
           markLine: {
             data: [
-              {yAxis: mockData.humidity.warning, lineStyle: {color: '#FAAD14'}, label: {formatter: '警戒线'}}
+              { yAxis: mockData.humidity.warning, lineStyle: { color: '#FAAD14' }, label: { formatter: '警戒线' } }
             ]
           },
           lineStyle: {
@@ -336,7 +336,7 @@ const DeviceDetailModal = ({
           }
         }]
       });
-      
+
       const handleResize = () => humidityChart.resize();
       window.addEventListener('resize', handleResize);
       return () => {
@@ -361,11 +361,6 @@ const DeviceDetailModal = ({
               label: '实时数据',
               children: (
                 <div>
-                  <Row gutter={[16, 16]}>
-                    <Col span={24}>
-                      <div ref={modelContainerRef} style={{ height: 300, width: '100%', marginBottom: 16 }} />
-                    </Col>
-                  </Row>
                   <Row gutter={[16, 16]}>
                     <Col span={24}>
                       <Space style={{ marginBottom: 16 }}>
@@ -482,33 +477,17 @@ const DeviceDetailModal = ({
                       </Card>
                     </Col>
                   </Row>
-                  
-                  <Row gutter={[16, 16]}>
-                    <Col span={12}>
-                      <div ref={temperatureChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                    <Col span={12}>
-                      <div ref={vibrationChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                  </Row>
-                  
-                  <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                    <Col span={12}>
-                      <div ref={powerChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                    <Col span={12}>
-                      <div ref={efficiencyChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                  </Row>
-                  
-                  <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                    <Col span={12}>
-                      <div ref={pressureChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                    <Col span={12}>
-                      <div ref={humidityChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                  </Row>
+
+                  <div style={{ marginTop: 16 }}>
+                    <Row gutter={[16, 0]}>
+                      <Col span={12}>
+                        <div ref={powerChartRef} style={{ height: 250, width: '100%' }} />
+                      </Col>
+                      <Col span={12}>
+                        <div ref={efficiencyChartRef} style={{ height: 250, width: '100%' }} />
+                      </Col>
+                    </Row>
+                  </div>
                   <Divider />
                   <Row gutter={[16, 16]}>
                     <Col span={24} style={{ textAlign: 'center' }}>
@@ -586,12 +565,17 @@ const DeviceDetailModal = ({
       onCancel={onCancel}
       footer={null}
       width="80vw"
-      style={{ height: '80vh' }}
+      style={{ height: '90vh' }}
       bodyStyle={{
         overflow: 'auto',
-        height: 'calc(70vh - 108px)',
+        height: 'calc(85vh - 108px)',
         padding: '16px 24px'
       }}
+      centered
+      maskStyle={{ position: 'fixed' }}
+      modalRender={(node) => (
+        <div style={{ overflow: 'hidden' }}>{node}</div>
+      )}
     >
       {loading ? (
         <div style={{ textAlign: 'center', padding: '20px' }}>
