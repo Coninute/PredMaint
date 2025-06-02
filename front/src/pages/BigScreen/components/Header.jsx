@@ -13,7 +13,7 @@ const Header = ({ title, currentTime, apiStatus }) => {
       </div>
 
       <div className="header-status">
-        <span className="header-status-text" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>API连接状态:</span>
+        <span className="header-status-text" style={{ color: '#333' }}>API连接状态:</span>
         {apiStatus === 'connected' ? (
           <CheckCircleOutlined style={{ color: '#52C41A', fontSize: '18px', marginLeft: '5px' }} />
         ) : (

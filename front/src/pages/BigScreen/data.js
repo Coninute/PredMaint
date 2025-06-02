@@ -29,32 +29,7 @@ export const mockTimeSeriesData = {
   vibration: Array.from({ length: 24 }, () => +(1 + Math.random() * 7).toFixed(1)),
 };
 
-// 模拟热力图数据
-export const mockHeatmapData = [
-  ['生产线A', '区域1', Math.random() * 10],
-  ['生产线A', '区域2', Math.random() * 10],
-  ['生产线A', '区域3', Math.random() * 10],
-  ['生产线A', '区域4', Math.random() * 10],
-  ['生产线B', '区域1', Math.random() * 10],
-  ['生产线B', '区域2', Math.random() * 10],
-  ['生产线B', '区域3', Math.random() * 10],
-  ['生产线B', '区域4', Math.random() * 10],
-  ['生产线C', '区域1', Math.random() * 10],
-  ['生产线C', '区域2', Math.random() * 10],
-  ['生产线C', '区域3', Math.random() * 10],
-  ['生产线C', '区域4', Math.random() * 10],
-  ['生产线D', '区域1', Math.random() * 10],
-  ['生产线D', '区域2', Math.random() * 10],
-  ['生产线D', '区域3', Math.random() * 10],
-  ['生产线D', '区域4', Math.random() * 10],
-].map(item => {
-  // 增加一些高风险区域
-  if ((item[0] === '生产线B' && item[1] === '区域3') || 
-      (item[0] === '生产线C' && item[1] === '区域2')) {
-    return [item[0], item[1], 8 + Math.random() * 2]; // 高风险
-  }
-  return item;
-});
+
 
 // 模拟故障预警数据
 export const mockAlerts = [
@@ -72,16 +47,33 @@ export const mockMaintenanceRecords = [
   { id: 'maint-003', deviceId: 'device-008', time: '2025-05-26 09:40:33', operator: '王维修师', action: '降温处理' },
   { id: 'maint-004', deviceId: 'device-002', time: '2025-05-25 16:20:15', operator: '赵工程师', action: '紧固螺栓' },
   { id: 'maint-005', deviceId: 'device-001', time: '2025-05-24 10:05:42', operator: '刘技术员', action: '添加润滑油' },
+  { id: 'maint-006', deviceId: 'device-004', time: '2025-05-23 15:40:18', operator: '陈工程师', action: '系统校准' },
+  { id: 'maint-007', deviceId: 'device-006', time: '2025-05-22 09:25:33', operator: '吴技术员', action: '更换滤芯' },
+  { id: 'maint-008', deviceId: 'device-007', time: '2025-05-21 14:15:27', operator: '黄维修师', action: '电路检修' },
+  { id: 'maint-009', deviceId: 'device-003', time: '2025-05-20 11:30:42', operator: '张工程师', action: '传感器更新' },
+  { id: 'maint-010', deviceId: 'device-008', time: '2025-05-19 16:55:19', operator: '王维修师', action: '散热器更换' },
+  { id: 'maint-011', deviceId: 'device-002', time: '2025-05-18 10:20:36', operator: '赵工程师', action: '软件升级' },
+  { id: 'maint-012', deviceId: 'device-005', time: '2025-05-17 13:45:51', operator: '李技术员', action: '电机清洁' },
+  { id: 'maint-013', deviceId: 'device-001', time: '2025-05-16 09:10:24', operator: '刘技术员', action: '安全检查' },
+  { id: 'maint-014', deviceId: 'device-007', time: '2025-05-15 15:35:48', operator: '黄维修师', action: '电源维护' },
+  { id: 'maint-015', deviceId: 'device-004', time: '2025-05-14 11:50:33', operator: '陈工程师', action: '性能测试' },
 ];
 
 // 中国地图数据（简化版，仅包含主要省份中心点）
-export const mockMapData = [
-  { name: '北京', value: [116.4, 39.9] },
-  { name: '上海', value: [121.5, 31.2] },
-  { name: '广州', value: [113.3, 23.1] },
-  { name: '武汉', value: [114.3, 30.5] },
-  { name: '西安', value: [108.9, 34.3] },
-  { name: '长沙', value: [112.9, 28.2] },
-  { name: '青岛', value: [120.4, 36.1] },
-  { name: '福州', value: [119.3, 26.1] },
+// 模拟设备事件流数据
+export const mockEventFlowData = [
+  { time: '19:10:01', deviceId: '设备A-001', content: '正常启动', type: 'success' },
+  { time: '19:09:45', deviceId: '设备B-002', content: '温度偏高', type: 'warning' },
+  { time: '19:08:30', deviceId: '设备C-003', content: '故障停机', type: 'error' },
+  { time: '19:07:12', deviceId: '设备A-001', content: '维护完成', type: 'success' },
+  { time: '19:06:55', deviceId: '设备D-002', content: '系统升级', type: 'success' },
+  { time: '19:05:40', deviceId: '设备B-001', content: '振动异常', type: 'warning' },
+  { time: '19:04:22', deviceId: '设备C-002', content: '电源故障', type: 'error' },
+  { time: '19:03:15', deviceId: '设备A-002', content: '定期检查', type: 'success' },
+  { time: '19:02:08', deviceId: '设备D-001', content: '传感器校准', type: 'success' },
+  { time: '19:01:30', deviceId: '设备B-003', content: '温度过高', type: 'warning' },
+  { time: '19:00:45', deviceId: '设备C-001', content: '紧急停机', type: 'error' },
+  { time: '18:59:20', deviceId: '设备A-003', content: '运行正常', type: 'success' },
 ];
+
+

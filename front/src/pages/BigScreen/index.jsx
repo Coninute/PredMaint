@@ -1,14 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import { Modal, Row, Col, Card, Statistic, Progress, Badge, Tag, Button, List, Table, Space, Tooltip } from 'antd';
-import {
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  WarningOutlined,
-  DownloadOutlined,
-  ToolOutlined,
-  ReloadOutlined
-} from '@ant-design/icons';
-import * as echarts from 'echarts';
+import { useState, useEffect } from 'react';
+import { Modal } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import './styles.css';
 
 // 导入模拟数据
@@ -16,27 +8,29 @@ import {
   mockDeviceLocations,
   mockKeyMetrics,
   mockTimeSeriesData,
-  mockHeatmapData,
   mockAlerts,
   mockMaintenanceRecords,
-  mockMapData
+  mockEventFlowData
 } from './data.js';
 
-// 导入视频和图片资源
-import factoryVideo from '@/assets/factory.mp4';
+// 视频资源路径（public目录下）
+const factoryVideo = '/factory.mp4';
 
 // 导入子组件
 import Header from './components/Header';
 import DeviceMap from './components/DeviceMap';
 import KeyMetrics from './components/KeyMetrics';
 import TimeSeriesChart from './components/TimeSeriesChart';
-import HeatmapChart from './components/HeatmapChart';
+
 import AlertPanel from './components/AlertPanel';
 import OperationPanel from './components/OperationPanel';
+import EventFlow from './components/EventFlow';
+import DeviceDetail from './components/DeviceDetail';
 
 const BigScreen = ({ visible, onClose }) => {
   const [timeRange, setTimeRange] = useState('1h');
   const [selectedDevice, setSelectedDevice] = useState(null);
+  const [deviceDetailVisible, setDeviceDetailVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleString());
   const [apiStatus, setApiStatus] = useState('connected'); // 'connected' or 'disconnected'
 
@@ -69,7 +63,7 @@ const BigScreen = ({ visible, onClose }) => {
   // 处理设备点击
   const handleDeviceClick = (device) => {
     setSelectedDevice(device);
-    // 这里可以添加更多逻辑，如显示设备详情弹窗等
+    setDeviceDetailVisible(true);
   };
 
   // 处理时间范围变化
@@ -136,10 +130,10 @@ const BigScreen = ({ visible, onClose }) => {
                 autoPlay
                 loop
                 muted
-                controls
+                playsInline
                 style={{
                   width: '100%',
-                  height: '170px',
+                  height: '220px',
                   objectFit: 'cover',
                   borderRadius: '4px',
                   background: '#000'
@@ -150,19 +144,7 @@ const BigScreen = ({ visible, onClose }) => {
               {/* 可扩展摄像头切换等功能 */}
             </div>
             {/* 设备事件流模块 */}
-            <div className="event-stream-container">
-              <div className="panel-title">
-                <span role="img" aria-label="events" style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }}>📊</span>
-                <span>设备事件流</span>
-              </div>
-              {/* 这里用静态数据演示，后续可接入真实事件 */}
-              <ul className="event-list">
-                <li className="event-item normal"><span className="event-time">19:10:01</span><span className="event-content">设备A-001 正常启动</span></li>
-                <li className="event-item warning"><span className="event-time">19:09:45</span><span className="event-content">设备B-002 温度偏高</span></li>
-                <li className="event-item error"><span className="event-time">19:08:30</span><span className="event-content">设备C-003 故障停机</span></li>
-                <li className="event-item normal"><span className="event-time">19:07:12</span><span className="event-content">设备A-001 维护完成</span></li>
-              </ul>
-            </div>
+            <EventFlow events={mockEventFlowData} />
           </div>
 
           {/* 中间区域 */}
@@ -196,6 +178,13 @@ const BigScreen = ({ visible, onClose }) => {
           </div>
         </div>
       </div>
+
+      {/* 设备详情弹窗 */}
+      <DeviceDetail
+        visible={deviceDetailVisible}
+        device={selectedDevice}
+        onClose={() => setDeviceDetailVisible(false)}
+      />
     </Modal>
   );
 };

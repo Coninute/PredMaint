@@ -9,29 +9,22 @@ import {
   Dropdown,
   Space,
   Modal,
-  Form,
   Input,
-  Select,
-  Tabs,
-  Spin,
   Typography,
-  Divider
 } from 'antd';
 import {
   ReloadOutlined,
   DownloadOutlined,
   FilterOutlined,
   SearchOutlined,
-  ToolOutlined,
-  ExclamationCircleOutlined
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
 import * as THREE from 'three';
 import { mockDeviceList, mockDeviceDetail } from './data.js';
+import DeviceDetailModal from './components/DeviceDetailModal';
+import MaintenanceModal from './components/MaintenanceModal';
 
-const { Title, Text } = Typography;
-const { TabPane } = Tabs;
-const { Option } = Select;
+const { Title } = Typography;
 
 const DeviceMonitoring = () => {
   const [deviceList, setDeviceList] = useState(mockDeviceList);
@@ -409,129 +402,7 @@ const DeviceMonitoring = () => {
     });
   };
 
-  // 渲染详情面板
-  const renderDetailPanel = () => {
-    if (!deviceDetail) {
-      return <Spin tip="加载中..." />;
-    }
 
-    return (
-      <Card title={`设备详情: ${deviceDetail.name}`} bordered={false}>
-        <Tabs
-          defaultActiveKey="realtime"
-          items={[
-            {
-              key: 'realtime',
-              label: '实时数据',
-              children: (
-                <div>
-                  <Row gutter={[16, 16]}>
-                    <Col span={24}>
-                      <div ref={modelContainerRef} style={{ height: 300, width: '100%', marginBottom: 16 }} />
-                    </Col>
-                  </Row>
-                  <Row gutter={[16, 16]}>
-                    <Col span={24}>
-                      <Space style={{ marginBottom: 16 }}>
-                        <Text>时间范围:</Text>
-                        <Select
-                          value={timeRange}
-                          onChange={handleTimeRangeChange}
-                          style={{ width: 120 }}
-                        >
-                          <Option value="1h">1小时</Option>
-                          <Option value="24h">24小时</Option>
-                          <Option value="7d">7天</Option>
-                        </Select>
-                        <Button
-                          type="primary"
-                          icon={<ReloadOutlined />}
-                          onClick={() => {
-                            setDeviceDetail(mockDeviceDetail);
-                          }}
-                        >
-                          刷新数据
-                        </Button>
-                      </Space>
-                    </Col>
-                  </Row>
-                  <Row gutter={[16, 16]}>
-                    <Col span={12}>
-                      <div ref={temperatureChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                    <Col span={12}>
-                      <div ref={vibrationChartRef} style={{ height: 300, width: '100%' }} />
-                    </Col>
-                  </Row>
-                  <Divider />
-                  <Row gutter={[16, 16]}>
-                    <Col span={24} style={{ textAlign: 'center' }}>
-                      <Space>
-                        <Button
-                          type="primary"
-                          icon={<ToolOutlined />}
-                          onClick={handleMaintenance}
-                          danger={deviceDetail.status === 'fault'}
-                        >
-                          立即维护
-                        </Button>
-                        <Button icon={<DownloadOutlined />} onClick={handleExportData}>
-                          导出数据
-                        </Button>
-                      </Space>
-                    </Col>
-                  </Row>
-                </div>
-              ),
-            },
-            {
-              key: 'info',
-              label: '设备信息',
-              children: (
-                <Row gutter={[16, 16]}>
-                  <Col span={12}>
-                    <Card title="基本信息" bordered={false}>
-                      <p><strong>设备ID:</strong> {deviceDetail.id}</p>
-                      <p><strong>设备名称:</strong> {deviceDetail.name}</p>
-                      <p><strong>设备型号:</strong> {deviceDetail.model}</p>
-                      <p><strong>生产商:</strong> {deviceDetail.manufacturer}</p>
-                      <p><strong>安装日期:</strong> {deviceDetail.installationDate}</p>
-                    </Card>
-                  </Col>
-                  <Col span={12}>
-                    <Card title="运行信息" bordered={false}>
-                      <p><strong>运行时间:</strong> {deviceDetail.metrics.power.history.length} 小时</p>
-                      <p><strong>维护周期:</strong> {deviceDetail.nextMaintenance}</p>
-                      <p><strong>上次维护:</strong> {deviceDetail.lastMaintenance}</p>
-                      <p><strong>故障次数:</strong> {deviceDetail.alarms.length} 次</p>
-                      <p><strong>预计剩余寿命:</strong> {deviceDetail.metrics.efficiency.history.length} 天</p>
-                    </Card>
-                  </Col>
-                </Row>
-              ),
-            },
-            {
-              key: 'maintenance',
-              label: '维护记录',
-              children: (
-                <Table
-                  dataSource={deviceDetail.maintenanceHistory}
-                  columns={[
-                    { title: '维护日期', dataIndex: 'date', key: 'date' },
-                    { title: '维护类型', dataIndex: 'type', key: 'type' },
-                    { title: '维护人员', dataIndex: 'operator', key: 'operator' },
-                    { title: '维护内容', dataIndex: 'description', key: 'description' },
-                    { title: '维护结果', dataIndex: 'result', key: 'result' },
-                  ]}
-                  pagination={{ pageSize: 5 }}
-                />
-              ),
-            },
-          ]}
-        />
-      </Card>
-    );
-  };
 
   return (
     <div style={{ padding: 16 }}>
@@ -581,81 +452,34 @@ const DeviceMonitoring = () => {
         </Col>
       </Row>
 
-      <Modal
-        title="设备详情"
-        open={detailModalVisible}
+      <DeviceDetailModal
+        visible={detailModalVisible}
         onCancel={() => setDetailModalVisible(false)}
-        footer={null}
-        width="80vw"
-        style={{ height: '80vh' }}
-        bodyStyle={{
-          overflow: 'auto',
-          height: 'calc(70vh - 108px)',
-          padding: '16px 24px'
-        }}
-      >
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '20px' }}>
-            <Spin />
-          </div>
-        ) : (
-          renderDetailPanel()
-        )}
-      </Modal>
+        deviceDetail={deviceDetail}
+        loading={loading}
+        timeRange={timeRange}
+        onTimeRangeChange={handleTimeRangeChange}
+        onRefreshData={() => setDeviceDetail(mockDeviceDetail)}
+        onMaintenance={handleMaintenance}
+        onExportData={handleExportData}
+        modelContainerRef={modelContainerRef}
+        temperatureChartRef={temperatureChartRef}
+        vibrationChartRef={vibrationChartRef}
+      />
 
-      <Modal
-        title="设备维护"
-        open={maintenanceVisible}
+      <MaintenanceModal
+        visible={maintenanceVisible}
         onCancel={() => setMaintenanceVisible(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setMaintenanceVisible(false)}>
-            取消
-          </Button>,
-          <Button key="submit" type="primary" onClick={() => {
-            setMaintenanceVisible(false);
-            Modal.success({
-              title: '维护成功',
-              content: '设备维护计划已创建，将安排工程师进行处理。',
-            });
-          }}>
-            确认维护
-          </Button>,
-        ]}
-      >
-        <Form layout="vertical">
-          <Form.Item label="设备ID" name="deviceId" initialValue={selectedDevice?.id}>
-            <Input disabled />
-          </Form.Item>
-          <Form.Item label="设备名称" name="deviceName" initialValue={deviceDetail?.name}>
-            <Input disabled />
-          </Form.Item>
-          <Form.Item label="维护类型" name="maintenanceType" rules={[{ required: true }]}>
-            <Select>
-              <Option value="scheduled">定期维护</Option>
-              <Option value="emergency">紧急维护</Option>
-              <Option value="preventive">预防性维护</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item label="维护描述" name="description" rules={[{ required: true }]}>
-            <Input.TextArea rows={4} placeholder="请输入维护内容描述" />
-          </Form.Item>
-          <Form.Item label="预计时间" name="estimatedTime" rules={[{ required: true }]}>
-            <Select>
-              <Option value="1">1小时</Option>
-              <Option value="2">2小时</Option>
-              <Option value="4">4小时</Option>
-              <Option value="8">8小时</Option>
-            </Select>
-          </Form.Item>
-          <Form.Item label="维护人员" name="operator" rules={[{ required: true }]}>
-            <Select>
-              <Option value="engineer1">工程师A</Option>
-              <Option value="engineer2">工程师B</Option>
-              <Option value="engineer3">工程师C</Option>
-            </Select>
-          </Form.Item>
-        </Form>
-      </Modal>
+        onSubmit={(values) => {
+          console.log('维护表单提交:', values);
+          setMaintenanceVisible(false);
+          Modal.success({
+            title: '维护已提交',
+            content: '维护工单已提交成功，请等待维护人员处理。',
+          });
+        }}
+        loading={false}
+      />
     </div>
   );
 };

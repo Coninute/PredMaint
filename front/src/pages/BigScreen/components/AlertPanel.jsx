@@ -27,13 +27,13 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
   const getAlertIcon = (level) => {
     switch (level) {
       case 'high':
-        return <ExclamationCircleOutlined style={{ color: '#FF4D4F' }} />;
+        return <ExclamationCircleOutlined style={{ color: '#FF4D4F', fontSize: '16px' }} />;
       case 'medium':
-        return <WarningOutlined style={{ color: '#FAAD14' }} />;
+        return <WarningOutlined style={{ color: '#FAAD14', fontSize: '16px' }} />;
       case 'low':
-        return <AlertOutlined style={{ color: '#52C41A' }} />;
+        return <AlertOutlined style={{ color: '#52C41A', fontSize: '16px' }} />;
       default:
-        return <WarningOutlined />;
+        return <WarningOutlined style={{ fontSize: '16px' }} />;
     }
   };
 
@@ -49,6 +49,14 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
       default:
         return 'default';
     }
+  };
+
+  // 获取告警卡片的类名
+  const getAlertClassName = (alert) => {
+    const classes = ['alert-item'];
+    if (alert.level) classes.push(`${alert.level}-alert`);
+    if (alert.isNew) classes.push('new-alert');
+    return classes.join(' ');
   };
 
   // 根据预警等级获取文本
@@ -84,24 +92,22 @@ const AlertPanel = ({ alerts, onAlertClick }) => {
         {animatedAlerts.map((alert) => (
           <div
             key={alert.id}
-            className={`alert-item ${alert.level}`}
+            className={getAlertClassName(alert)}
             onClick={() => onAlertClick && onAlertClick({ id: alert.deviceId, name: alert.deviceName })}
           >
-            <div className="alert-item-header">
-              <span className="device-name" style={{ color: '#333' }}>{alert.deviceName}</span>
-              <Tag className={`alert-tag ${getAlertTagColor(alert.level)}`}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {getAlertIcon(alert.level)}
+                <span style={{ fontWeight: 500, color: '#333' }}>{alert.deviceName}</span>
+              </div>
+              <Tag color={getAlertTagColor(alert.level)}>
                 {getAlertLevelText(alert.level)}级预警
               </Tag>
             </div>
 
-            <div className="alert-item-content">
-              <div className="alert-info">
-                {getAlertIcon(alert.level)}
-                <span className="alert-type" style={{ color: '#333' }}>{alert.type}</span>
-              </div>
-              <div className="alert-item-time">
-                {alert.time.split(' ')[1]}
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#666' }}>
+              <span>{alert.type}</span>
+              <span style={{ fontSize: '12px' }}>{alert.time.split(' ')[1]}</span>
             </div>
           </div>
         ))}

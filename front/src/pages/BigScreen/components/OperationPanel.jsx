@@ -32,14 +32,13 @@ const OperationPanel = ({ maintenanceRecords, onMaintenance, onExportData, selec
         <span>操作面板</span>
       </div>
 
-      <div className="operation-buttons" style={{ marginBottom: '15px', display: 'flex' }}>
+      <div className="operation-buttons">
         <Button
           type="primary"
           icon={<ToolOutlined />}
           className="operation-button"
           onClick={onMaintenance}
           disabled={!selectedDevice}
-          style={{ background: '#1890ff', border: 'none' }}
         >
           立即维护
         </Button>
@@ -47,7 +46,7 @@ const OperationPanel = ({ maintenanceRecords, onMaintenance, onExportData, selec
           icon={<DownloadOutlined />}
           className="operation-button"
           onClick={onExportData}
-          style={{ color: '#1890ff', background: 'transparent', border: '1px solid #1890ff' }}
+          style={{ borderColor: '#1890ff', color: '#1890ff' }}
         >
           导出数据
         </Button>
@@ -55,18 +54,14 @@ const OperationPanel = ({ maintenanceRecords, onMaintenance, onExportData, selec
 
       <div className="maintenance-records">
         <Table
+          className="operation-table"
           columns={columns}
           dataSource={maintenanceRecords}
-          rowKey="id"
-          size="small"
           pagination={false}
+          size="middle"
+          rowKey="id"
+          scroll={{ y: 400 }}
           sticky
-          scroll={{ y: true }}
-          style={{
-            background: 'transparent',
-            color: 'white',
-            width: '100%'
-          }}
         />
       </div>
     </div>
