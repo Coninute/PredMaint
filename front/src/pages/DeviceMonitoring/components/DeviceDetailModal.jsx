@@ -537,19 +537,37 @@ const DeviceDetailModal = ({
             },
             {
               key: 'maintenance',
-              label: '维护记录',
+              label: '维护建议详情',
               children: (
-                <Table
-                  dataSource={deviceDetail.maintenanceHistory}
-                  columns={[
-                    { title: '维护日期', dataIndex: 'date', key: 'date' },
-                    { title: '维护类型', dataIndex: 'type', key: 'type' },
-                    { title: '维护人员', dataIndex: 'operator', key: 'operator' },
-                    { title: '维护内容', dataIndex: 'description', key: 'description' },
-                    { title: '维护结果', dataIndex: 'result', key: 'result' },
-                  ]}
-                  pagination={{ pageSize: 5 }}
-                />
+                <div>
+                  <Row gutter={[16, 16]}>
+                    <Col span={8}>
+                      <Card title="当前状态" bordered={false}>
+                        <p><strong>设备状态:</strong> 正常运行</p>
+                        <p><strong>运行时长:</strong> 2160小时</p>
+                        <p><strong>上次维护:</strong> 2024-05-15</p>
+                        <p><strong>预计下次维护:</strong> 2024-07-15</p>
+                      </Card>
+                    </Col>
+                    <Col span={8}>
+                      <Card title="维护建议" bordered={false}>
+                        <p><strong>建议类型:</strong> 定期保养</p>
+                        <p><strong>紧急程度:</strong> 中等</p>
+                        <p><strong>预计成本:</strong> ¥2,800</p>
+                        <p><strong>建议完成时间:</strong> 3天内</p>
+                      </Card>
+                    </Col>
+                    <Col span={8}>
+                      <Card title="风险评估" bordered={false}>
+                        <p><strong>潜在风险:</strong> 轴承磨损</p>
+                        <p><strong>影响程度:</strong> 中等</p>
+                        <p><strong>故障概率:</strong> 15%</p>
+                        <p><strong>预计损失:</strong> ¥15,000/天</p>
+                      </Card>
+                    </Col>
+                  </Row>
+
+                </div>
               ),
             },
           ]}
