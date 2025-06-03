@@ -10,7 +10,8 @@ import {
   MenuUnfoldOutlined,
   UserOutlined,
   LogoutOutlined,
-  FullscreenOutlined
+  FullscreenOutlined,
+  RobotOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import BigScreen from '../../pages/BigScreen';
@@ -62,6 +63,11 @@ const MainLayout = () => {
       key: '/maintenance-suggestions',
       icon: <ToolOutlined />,
       label: '维护建议',
+    },
+    {
+      key: '/industrial-qa',
+      icon: <RobotOutlined />,
+      label: '工业智问',
     },
     {
       key: '/settings',

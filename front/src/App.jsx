@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard';
 import DeviceMonitoring from './pages/DeviceMonitoring';
 import HistoricalData from './pages/HistoricalData';
 import MaintenanceSuggestions from './pages/MaintenanceSuggestions';
+import IndustrialQA from './pages/IndustrialQA';
 import Settings from './pages/Settings';
 import MainLayout from './components/layout/MainLayout';
 import Login from './pages/Login';
@@ -60,6 +61,7 @@ function App() {
             <Route path="device-monitoring" element={<DeviceMonitoring />} />
             <Route path="historical-data" element={<HistoricalData />} />
             <Route path="maintenance-suggestions" element={<MaintenanceSuggestions />} />
+            <Route path="industrial-qa" element={<IndustrialQA />} />
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
