@@ -1,9 +1,6 @@
 // 系统设置页面 mock 数据
 
 export const mockSystemSettings = {
-  joyIndustrialApiKey: 'sk-xxxxxxxxxxxxxxxx',
-  kaosApiKey: 'sk-yyyyyyyyyyyyyyyy',
-  apiEndpoint: 'http://api.example.com',
   refreshInterval: 30,
   maxRetries: 3,
   logLevel: 'info',

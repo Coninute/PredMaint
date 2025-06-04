@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Row,
   Col,
@@ -31,7 +31,6 @@ import {
   EyeOutlined,
   EyeInvisibleOutlined,
   QuestionCircleOutlined,
-  ApiOutlined,
   DatabaseOutlined
 } from '@ant-design/icons';
 import { mockSystemSettings, mockThresholdSettings, mockUserList } from './data.js';
@@ -42,27 +41,12 @@ const { Option } = Select;
 const { TextArea } = Input;
 
 const Settings = () => {
-  const [apiForm] = Form.useForm();
   const [thresholdForm] = Form.useForm();
   const [userForm] = Form.useForm();
   const [editingKey, setEditingKey] = useState('');
-  const [showApiKey, setShowApiKey] = useState(false);
-  const [systemSettings, setSystemSettings] = useState(mockSystemSettings);
   const [thresholdSettings, setThresholdSettings] = useState(mockThresholdSettings);
   const [userList, setUserList] = useState(mockUserList);
   const [addUserVisible, setAddUserVisible] = useState(false);
-
-  // 初始化表单数据
-  useState(() => {
-    apiForm.setFieldsValue(mockSystemSettings);
-  }, [apiForm]);
-
-  // 保存API密钥设置
-  const handleSaveApiSettings = (values) => {
-    console.log('保存API设置:', values);
-    setSystemSettings(values);
-    message.success('API设置保存成功');
-  };
 
   // 编辑阈值行
   const handleEditThreshold = (record) => {
@@ -354,145 +338,6 @@ const Settings = () => {
 
   const items = [
     {
-      key: 'api',
-      label: (
-        <span>
-          <ApiOutlined />
-          API密钥管理
-        </span>
-      ),
-      children: (
-        <Card variant="outlined">
-          <Title level={3}>API密钥管理</Title>
-          <Paragraph>
-            管理与工业大模型交互所需的API密钥和参数设置。这些设置关系到系统的预测能力和响应速度。
-          </Paragraph>
-
-          <Form
-            form={apiForm}
-            layout="vertical"
-            onFinish={handleSaveApiSettings}
-          >
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <Space>
-                      <span>京东Joy Industrial API密钥</span>
-                      <Tooltip title="用于访问京东工业大模型API的密钥">
-                        <QuestionCircleOutlined />
-                      </Tooltip>
-                    </Space>
-                  }
-                  name="joyIndustrialApiKey"
-                  rules={[{ required: true, message: '请输入京东Joy Industrial API密钥' }]}
-                >
-                  <Input.Password
-                    placeholder="请输入API密钥"
-                    iconRender={visible => (visible ? <EyeOutlined onClick={() => setShowApiKey(!showApiKey)} /> : <EyeInvisibleOutlined onClick={() => setShowApiKey(!showApiKey)} />)}
-                    visibilityToggle={{ visible: showApiKey }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <Space>
-                      <span>卡奥斯天智API密钥</span>
-                      <Tooltip title="用于访问卡奥斯天智工业大模型API的密钥">
-                        <QuestionCircleOutlined />
-                      </Tooltip>
-                    </Space>
-                  }
-                  name="kaosApiKey"
-                  rules={[{ required: true, message: '请输入卡奥斯天智API密钥' }]}
-                >
-                  <Input.Password
-                    placeholder="请输入API密钥"
-                    iconRender={visible => (visible ? <EyeOutlined onClick={() => setShowApiKey(!showApiKey)} /> : <EyeInvisibleOutlined onClick={() => setShowApiKey(!showApiKey)} />)}
-                    visibilityToggle={{ visible: showApiKey }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item
-                  label="API接口地址"
-                  name="apiEndpoint"
-                  rules={[{ required: true, message: '请输入API接口地址' }]}
-                >
-                  <Input placeholder="请输入API接口地址" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  label="数据刷新间隔(秒)"
-                  name="refreshInterval"
-                  rules={[{ required: true, message: '请输入数据刷新间隔' }]}
-                >
-                  <InputNumber min={1} max={3600} style={{ width: '100%' }} />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row gutter={24}>
-              <Col span={8}>
-                <Form.Item
-                  label="API请求最大重试次数"
-                  name="maxRetries"
-                  rules={[{ required: true, message: '请输入最大重试次数' }]}
-                >
-                  <InputNumber min={0} max={10} style={{ width: '100%' }} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item
-                  label="日志级别"
-                  name="logLevel"
-                  rules={[{ required: true, message: '请选择日志级别' }]}
-                >
-                  <Select placeholder="请选择日志级别">
-                    <Option value="debug">Debug</Option>
-                    <Option value="info">Info</Option>
-                    <Option value="warning">Warning</Option>
-                    <Option value="error">Error</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col span={4}>
-                <Form.Item
-                  label="启用预测功能"
-                  name="enablePrediction"
-                  valuePropName="checked"
-                >
-                  <Switch />
-                </Form.Item>
-              </Col>
-              <Col span={4}>
-                <Form.Item
-                  label="启用通知功能"
-                  name="enableNotification"
-                  valuePropName="checked"
-                >
-                  <Switch />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Divider />
-
-            <Form.Item>
-              <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>
-                保存设置
-              </Button>
-            </Form.Item>
-          </Form>
-        </Card>
-      ),
-    },
-    {
       key: 'threshold',
       label: (
         <span>
@@ -563,7 +408,7 @@ const Settings = () => {
 
   return (
     <div style={{ padding: 16 }}>
-      <Tabs defaultActiveKey="api" items={items} />
+      <Tabs defaultActiveKey="threshold" items={items} />
 
       <Modal
         title="添加用户"

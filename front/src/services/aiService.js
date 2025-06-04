@@ -1,7 +1,11 @@
 // AI 服务 - 使用 OpenRouter API 接口
 
-const OPENROUTER_API_KEY = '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';
+// 固定的API配置
+const API_KEY = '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';
 const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const MODEL = 'deepseek/deepseek-r1-0528-qwen3-8b';
+const SYSTEM_PROMPT = 'You are a professional industrial equipment maintenance and troubleshooting expert. Please provide professional and accurate answers to user questions. The answers should be concise, highlight key points, and provide practical suggestions whenever possible.';
+
 const SITE_URL = window.location.origin;
 const SITE_NAME = 'Industrial Intelligence Platform'; // 使用英文名称避免编码问题
 
@@ -15,17 +19,17 @@ export const getAIResponse = async (question) => {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Authorization': `Bearer ${API_KEY}`,
         'HTTP-Referer': SITE_URL,
         'X-Title': SITE_NAME,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'deepseek/deepseek-r1-0528-qwen3-8b',
+        model: MODEL,
         messages: [
           {
             role: 'system',
-            content: 'You are a professional industrial equipment maintenance and troubleshooting expert. Please provide professional and accurate answers to user questions. The answers should be concise, highlight key points, and provide practical suggestions whenever possible.'
+            content: SYSTEM_PROMPT
           },
           {
             role: 'user',
@@ -68,15 +72,15 @@ export const extractTags = (question, answer) => {
     '效率优化': ['效率', '优化', '提升', '改进'],
     '安全': ['安全', '防护', '保护', '风险']
   };
-  
+
   const resultTags = [];
-  
+
   Object.entries(tagMap).forEach(([tag, keywords]) => {
     if (keywords.some(keyword => combinedText.includes(keyword))) {
       resultTags.push(tag);
     }
   });
-  
+
   // 限制标签数量
   return resultTags.slice(0, 3);
 };
