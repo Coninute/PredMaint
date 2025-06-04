@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline } from 'antd';
+import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline, Modal } from 'antd';
 import './index.css'; // 添加自定义样式文件
 import {
   ArrowUpOutlined,
@@ -24,6 +24,7 @@ import {
   mockWarningList,
   mockRegionalDeviceData
 } from './data.js';
+import BigScreen from '../BigScreen';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -60,7 +61,7 @@ const Dashboard = () => {
   };
 
   const getIndustrialStyle = (type) => {
-    switch(type) {
+    switch (type) {
       case 'normal':
         return INDUSTRIAL_COLORS.success;
       case 'warning':
@@ -94,8 +95,13 @@ const Dashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [eventData, setEventData] = useState(mockEventData);
   const [eventStatusFilter, setEventStatusFilter] = useState('all');
+  const [bigScreenVisible, setBigScreenVisible] = useState(false);
 
   const deviceHealthChartRef = useRef(null);
+
+  // 添加详情弹框相关状态
+  const [detailModalVisible, setDetailModalVisible] = useState(false);
+  const [currentEvent, setCurrentEvent] = useState(null);
 
   // 刷新数据函数
   const refreshData = () => {
@@ -220,6 +226,18 @@ const Dashboard = () => {
     }
   }, [loading, performance]);
 
+  // 显示详情弹框
+  const showEventDetail = (event) => {
+    setCurrentEvent(event);
+    setDetailModalVisible(true);
+  };
+
+  // 关闭详情弹框
+  const handleDetailModalClose = () => {
+    setDetailModalVisible(false);
+    setCurrentEvent(null);
+  };
+
   // 渲染设备事件流
   const renderEventStream = () => {
     const filteredEvents = getFilteredEvents();
@@ -253,9 +271,6 @@ const Dashboard = () => {
               <Option value="warning">警告事件</Option>
               <Option value="error">错误事件</Option>
             </Select>
-            <Button type="link" onClick={() => navigate('/event-history')}>
-              查看全部
-            </Button>
           </Space>
         }
         bodyStyle={{ padding: '12px 0px 12px 5px', height: '360px', overflow: 'auto' }}
@@ -301,7 +316,12 @@ const Dashboard = () => {
                         {event.status === 'normal' ? '正常' : event.status === 'warning' ? '警告' : '错误'}
                       </Tag>
                     </div>
-                    <Button size="small" type="primary" onClick={() => navigate(`/device-detail/${event.id}`)} style={{ fontSize: '12px', height: '22px', padding: '0 8px' }}>
+                    <Button
+                      size="small"
+                      type="primary"
+                      onClick={() => showEventDetail(event)}
+                      style={{ fontSize: '12px', height: '22px', padding: '0 8px' }}
+                    >
                       查看详情
                     </Button>
                   </div>
@@ -476,7 +496,7 @@ const Dashboard = () => {
                   <span>设备健康状态分布</span>
                 </div>
               }
-              extra={<Button type="link" size="small" onClick={() => navigate('/devices')}>查看详情</Button>}
+              extra={<Button type="link" size="small" onClick={() => setBigScreenVisible(true)}>查看详情</Button>}
               bodyStyle={{ padding: '12px', height: '360px' }}
             >
               <div ref={deviceHealthChartRef} style={{ height: '320px', width: '100%' }} />
@@ -486,6 +506,90 @@ const Dashboard = () => {
             {renderEventStream()}
           </Col>
         </Row>
+
+        {/* 设备事件详情弹框 */}
+        <Modal
+          title={null}
+          open={detailModalVisible}
+          onCancel={handleDetailModalClose}
+          footer={null}
+          width={600}
+          className="event-detail-modal"
+          bodyStyle={{ padding: 0 }}
+        >
+          {currentEvent && (
+            <div className="event-detail-container">
+              <div
+                className={`event-detail-header ${currentEvent.status}`}
+                style={{
+                  background: currentEvent.status === 'normal'
+                    ? 'linear-gradient(to right, #f6ffed, #e6f7ff)'
+                    : currentEvent.status === 'warning'
+                      ? 'linear-gradient(to right, #fffbe6, #fff7e6)'
+                      : 'linear-gradient(to right, #fff1f0, #fff2f0)'
+                }}
+              >
+                <div className="event-device">
+                  <div className="device-id">{currentEvent.deviceName}</div>
+                  <div className={`device-status ${currentEvent.status}`}>
+                    {currentEvent.status === 'normal' ? '正常' :
+                      currentEvent.status === 'warning' ? '警告' : '错误'}
+                  </div>
+                </div>
+                <Button
+                  className="close-button"
+                  onClick={handleDetailModalClose}
+                  type="text"
+                >
+                  关闭
+                </Button>
+              </div>
+
+              <div className="event-detail-content">
+                <div className="detail-row">
+                  <div className="detail-label">事件时间：</div>
+                  <div className="detail-value">{currentEvent.time}</div>
+                </div>
+                <div className="detail-row">
+                  <div className="detail-label">事件内容：</div>
+                  <div className="detail-value">{currentEvent.content}</div>
+                </div>
+                <div className="detail-row">
+                  <div className="detail-label">详细信息：</div>
+                  <div className="detail-value">{currentEvent.details}</div>
+                </div>
+                <div className="detail-row">
+                  <div className="detail-label">设备状态：</div>
+                  <div className="detail-value">
+                    <span className={`status-tag ${currentEvent.status}`}>
+                      {currentEvent.status === 'normal' ? '正常' :
+                        currentEvent.status === 'warning' ? '警告' : '错误'}
+                    </span>
+                  </div>
+                </div>
+                <div className="detail-row">
+                  <div className="detail-label">建议操作：</div>
+                  <div className="detail-value">
+                    {currentEvent.status === 'normal'
+                      ? '继续正常监控，无需额外操作。'
+                      : currentEvent.status === 'warning'
+                        ? '建议安排技术人员检查设备，预防性维护。'
+                        : '请立即安排维修人员处理，避免设备损坏或安全事故。'}
+                  </div>
+                </div>
+
+                {currentEvent.status !== 'normal' && (
+                  <div className="action-buttons">
+                    <Button type="primary" style={{ marginRight: 8 }}>
+                      派单处理
+                    </Button>
+                    <Button>忽略警告</Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </Modal>
       </div>
 
       {/* 添加自定义样式 */}
@@ -613,6 +717,12 @@ const Dashboard = () => {
           padding-right: 5px;
         }
       `}</style>
+
+      {/* 大屏模式组件 */}
+      <BigScreen
+        visible={bigScreenVisible}
+        onClose={() => setBigScreenVisible(false)}
+      />
     </Spin>
   );
 };

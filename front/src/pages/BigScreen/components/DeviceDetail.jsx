@@ -28,6 +28,7 @@ const DeviceDetail = ({ visible, device, onClose }) => {
 
     const chart = echarts.init(chartRef.current);
     const option = {
+      animation: false, // 关闭初始动画
       grid: {
         top: 40,
         right: 40,

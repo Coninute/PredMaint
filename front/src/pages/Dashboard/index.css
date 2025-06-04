@@ -78,3 +78,126 @@
   color: #7F8C8D;
   font-family: Arial, sans-serif !important;
 }
+
+/* 添加设备事件详情弹框样式 */
+.event-detail-modal .ant-modal-content {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.event-detail-container {
+  background: #fff;
+}
+
+.event-detail-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.event-detail-header.normal {
+  border-bottom-color: rgba(82, 196, 26, 0.2);
+}
+
+.event-detail-header.warning {
+  border-bottom-color: rgba(250, 173, 20, 0.2);
+}
+
+.event-detail-header.error {
+  border-bottom-color: rgba(255, 77, 79, 0.2);
+}
+
+.event-device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.device-id {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.device-status {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.device-status.normal {
+  background-color: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+  border: 1px solid rgba(82, 196, 26, 0.2);
+}
+
+.device-status.warning {
+  background-color: rgba(250, 173, 20, 0.1);
+  color: #faad14;
+  border: 1px solid rgba(250, 173, 20, 0.2);
+}
+
+.device-status.error {
+  background-color: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+  border: 1px solid rgba(255, 77, 79, 0.2);
+}
+
+.event-detail-content {
+  padding: 20px;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 16px;
+  line-height: 24px;
+}
+
+.detail-label {
+  width: 80px;
+  color: #666;
+  font-weight: 500;
+}
+
+.detail-value {
+  flex: 1;
+  color: #333;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.status-tag.normal {
+  background-color: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+  border: 1px solid rgba(82, 196, 26, 0.2);
+}
+
+.status-tag.warning {
+  background-color: rgba(250, 173, 20, 0.1);
+  color: #faad14;
+  border: 1px solid rgba(250, 173, 20, 0.2);
+}
+
+.status-tag.error {
+  background-color: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+  border: 1px solid rgba(255, 77, 79, 0.2);
+}
+
+.close-button {
+  color: #666;
+}
+
+.action-buttons {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-start;
+}

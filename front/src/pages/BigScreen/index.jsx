@@ -33,6 +33,8 @@ const BigScreen = ({ visible, onClose }) => {
   const [deviceDetailVisible, setDeviceDetailVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleString());
   const [apiStatus, setApiStatus] = useState('connected'); // 'connected' or 'disconnected'
+  // 新增维护记录状态
+  const [maintenanceRecords, setMaintenanceRecords] = useState([...mockMaintenanceRecords]);
 
   // 更新当前时间
   useEffect(() => {
@@ -66,6 +68,11 @@ const BigScreen = ({ visible, onClose }) => {
     setDeviceDetailVisible(true);
   };
 
+  // 处理故障预警卡片点击
+  const handleAlertClick = (alertDevice) => {
+    setSelectedDevice({ ...alertDevice });
+  };
+
   // 处理时间范围变化
   const handleTimeRangeChange = (range) => {
     setTimeRange(range);
@@ -76,6 +83,11 @@ const BigScreen = ({ visible, onClose }) => {
   const handleMaintenance = () => {
     // 这里可以添加维护逻辑
     console.log('维护设备:', selectedDevice);
+  };
+
+  // 新增维护记录
+  const handleAddMaintenance = (newRecord) => {
+    setMaintenanceRecords((prev) => [newRecord, ...prev]);
   };
 
   // 处理导出数据
@@ -170,10 +182,11 @@ const BigScreen = ({ visible, onClose }) => {
           <div className="right-panel">
             <AlertPanel alerts={mockAlerts} onAlertClick={handleDeviceClick} />
             <OperationPanel
-              maintenanceRecords={mockMaintenanceRecords}
+              maintenanceRecords={maintenanceRecords}
               onMaintenance={handleMaintenance}
               onExportData={handleExportData}
               selectedDevice={selectedDevice}
+              onAddMaintenance={handleAddMaintenance}
             />
           </div>
         </div>
