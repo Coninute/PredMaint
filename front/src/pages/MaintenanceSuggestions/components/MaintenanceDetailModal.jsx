@@ -98,24 +98,6 @@ const MaintenanceDetailModal = ({ visible, onClose, suggestionData, maintenanceD
             ))}
           </Steps>
         </div>
-
-        {/* 维护时间窗口 */}
-        <div>
-          <Title level={5}>
-            <ClockCircleOutlined style={{ marginRight: 8 }} />
-            维护时间安排
-          </Title>
-          <Descriptions bordered size="small">
-            <Descriptions.Item label="开始时间">{maintenanceDetail.maintenanceWindow.start}</Descriptions.Item>
-            <Descriptions.Item label="结束时间">{maintenanceDetail.maintenanceWindow.end}</Descriptions.Item>
-            <Descriptions.Item label="预计耗时">{maintenanceDetail.maintenanceWindow.duration}</Descriptions.Item>
-            <Descriptions.Item label="所需人员" span={3}>
-              {maintenanceDetail.maintenanceWindow.requiredPersonnel.map((person, index) => (
-                <Tag key={index} color="blue">{person}</Tag>
-              ))}
-            </Descriptions.Item>
-          </Descriptions>
-        </div>
       </Space>
     </Modal>
   );

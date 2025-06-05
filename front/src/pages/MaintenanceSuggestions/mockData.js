@@ -7,7 +7,8 @@ export const mockMaintenanceSuggestions = [
     priority: 'high',
     predictedTime: '2025-07-15',
     confidence: 92,
-    status: 'pending'
+    status: 'pending',
+    impactLevel: 'high' // 新增影响等级
   },
   {
     id: 2,
@@ -17,7 +18,8 @@ export const mockMaintenanceSuggestions = [
     priority: 'medium',
     predictedTime: '2025-08-01',
     confidence: 85,
-    status: 'pending'
+    status: 'pending',
+    impactLevel: 'medium' // 新增影响等级
   },
   {
     id: 3,
@@ -27,7 +29,8 @@ export const mockMaintenanceSuggestions = [
     priority: 'low',
     predictedTime: '2025-09-10',
     confidence: 78,
-    status: 'pending'
+    status: 'pending',
+    impactLevel: 'low' // 新增影响等级
   }
 ];
 
