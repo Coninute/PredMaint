@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import './styles.css';
+import * as XLSX from 'xlsx';
 
 // 导入模拟数据
 import {
@@ -92,8 +93,19 @@ const BigScreen = ({ visible, onClose }) => {
 
   // 处理导出数据
   const handleExportData = () => {
-    // 这里可以添加导出数据逻辑
-    console.log('导出数据:', timeRange);
+    // 1. 生成表格数据
+    const data = maintenanceRecords.map(record => ({
+      时间: record.time.split(' ')[0],
+      设备: record.deviceId,
+      操作人: record.operator,
+      操作内容: record.action
+    }));
+    // 2. 创建 worksheet 和 workbook
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, '维护记录');
+    // 3. 导出为 Excel 文件
+    XLSX.writeFile(workbook, `维护记录_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return (

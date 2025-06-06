@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline, Modal } from 'antd';
+import { Row, Col, Card, Statistic, Progress, Badge, Select, Typography, Spin, Button, Divider, Tooltip, Space, Tag, Avatar, List, Timeline, Modal, message, Dropdown } from 'antd';
 import './index.css'; // 添加自定义样式文件
 import {
   ArrowUpOutlined,
@@ -13,7 +13,10 @@ import {
   GlobalOutlined,
   DesktopOutlined,
   CalendarOutlined,
-  SettingOutlined
+  SettingOutlined,
+  DownloadOutlined,
+  FileExcelOutlined,
+  FileTextOutlined
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +28,9 @@ import {
   mockRegionalDeviceData
 } from './data.js';
 import BigScreen from '../BigScreen';
+import * as XLSX from 'xlsx';
+import { getDashboardData } from '../../services/dashboardService';
+import { exportToExcel, exportToCSV } from '../../utils/exportUtils';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -131,6 +137,57 @@ const Dashboard = () => {
     }
     return eventData.filter(event => event.status === eventStatusFilter);
   };
+
+  // 添加导出功能
+  const handleExport = async (type) => {
+    try {
+      const exportData = eventData.map(event => ({
+        time: event.time,
+        deviceName: event.deviceName,
+        content: event.content,
+        status: event.status,
+        details: event.details
+      }));
+
+      if (type === 'excel') {
+        await exportToExcel(exportData, '设备事件数据', [
+          { title: '事件时间', dataIndex: 'time' },
+          { title: '设备名称', dataIndex: 'deviceName' },
+          { title: '事件内容', dataIndex: 'content' },
+          { title: '事件状态', dataIndex: 'status' },
+          { title: '详细信息', dataIndex: 'details' }
+        ]);
+        message.success('Excel文件导出成功');
+      } else if (type === 'csv') {
+        await exportToCSV(exportData, '设备事件数据', [
+          { title: '事件时间', dataIndex: 'time' },
+          { title: '设备名称', dataIndex: 'deviceName' },
+          { title: '事件内容', dataIndex: 'content' },
+          { title: '事件状态', dataIndex: 'status' },
+          { title: '详细信息', dataIndex: 'details' }
+        ]);
+        message.success('CSV文件导出成功');
+      }
+    } catch (error) {
+      message.error(error.message || '导出失败');
+    }
+  };
+
+  // 导出菜单项
+  const exportMenuItems = [
+    {
+      key: 'excel',
+      label: '导出为Excel',
+      icon: <FileExcelOutlined />,
+      onClick: () => handleExport('excel')
+    },
+    {
+      key: 'csv',
+      label: '导出为CSV',
+      icon: <FileTextOutlined />,
+      onClick: () => handleExport('csv')
+    }
+  ];
 
   useEffect(() => {
     setLoading(false);
@@ -371,6 +428,19 @@ const Dashboard = () => {
                 <Option value="line2">生产线2</Option>
                 <Option value="line3">生产线3</Option>
               </Select>
+              <Tooltip title="导出数据">
+                <Dropdown
+                  menu={{ items: exportMenuItems }}
+                  placement="bottomRight"
+                >
+                  <Button
+                    type="primary"
+                    icon={<DownloadOutlined />}
+                  >
+                    导出数据
+                  </Button>
+                </Dropdown>
+              </Tooltip>
               <Tooltip title="刷新数据">
                 <Button
                   type="primary"

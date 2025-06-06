@@ -29,6 +29,10 @@ import {
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
 import { mockDeviceList, mockHistoricalData } from './data.js';
+import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -44,9 +48,12 @@ const HistoricalData = () => {
   const [historicalData, setHistoricalData] = useState(mockHistoricalData);
   const [chartType, setChartType] = useState('line');
   const [exportVisible, setExportVisible] = useState(false);
+  const [faultExportVisible, setFaultExportVisible] = useState(false);
+  const [tableExportVisible, setTableExportVisible] = useState(false);
 
   const chartRef = useRef(null);
   const scatterChartRef = useRef(null);
+  const tableRef = useRef(null);
 
   // 修改设备选择处理函数
   const handleDeviceChange = (deviceId) => {
@@ -352,11 +359,376 @@ const HistoricalData = () => {
     setExportVisible(true);
   };
 
+  // 准备导出数据
+  const prepareExportData = (exportContent) => {
+    const data = [];
+    const headers = ['时间'];
+
+    // 添加选中的设备列
+    selectedDevices.forEach(deviceId => {
+      const deviceName = deviceList.find(d => d.id === deviceId)?.name || deviceId;
+      headers.push(deviceName);
+    });
+
+    // 添加数据行
+    historicalData.timestamps.forEach((timestamp, index) => {
+      const row = [timestamp];
+      selectedDevices.forEach(deviceId => {
+        row.push(historicalData.metrics[dataType][index]?.value || '--');
+      });
+      data.push(row);
+    });
+
+    return { headers, data };
+  };
+
+  // 准备故障分析数据
+  const prepareFaultAnalysisData = () => {
+    const data = [];
+    const headers = ['设备名称', '温度/振动', '故障率'];
+
+    // 为每个设备添加数据行
+    selectedDevices.forEach(deviceId => {
+      const deviceName = deviceList.find(d => d.id === deviceId)?.name || deviceId;
+      historicalData.metrics[dataType].forEach((item, idx) => {
+        data.push([
+          deviceName,
+          item.value,
+          historicalData.metrics.faultRate[idx]?.value || '--'
+        ]);
+      });
+    });
+
+    return { headers, data };
+  };
+
+  // 导出Excel
+  const exportToExcel = (fileName, exportContent) => {
+    const { headers, data } = prepareExportData(exportContent);
+
+    // 创建工作簿
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+
+    // 设置列宽
+    const colWidths = headers.map(() => ({ wch: 15 }));
+    ws['!cols'] = colWidths;
+
+    // 添加工作表到工作簿
+    XLSX.utils.book_append_sheet(wb, ws, '历史数据');
+
+    // 导出文件
+    XLSX.writeFile(wb, `${fileName}.xlsx`);
+  };
+
+  // 导出PDF
+  const exportToPDF = async (fileName, exportContent) => {
+    try {
+      // 创建临时容器
+      const container = document.createElement('div');
+      container.style.position = 'absolute';
+      container.style.left = '-9999px';
+      container.style.top = '-9999px';
+      container.style.width = '1200px';
+      container.style.padding = '20px';
+      container.style.backgroundColor = 'white';
+
+      // 添加标题
+      container.innerHTML = `
+        <h1 style="text-align: center; margin-bottom: 20px;">历史数据分析报告</h1>
+      `;
+
+      // 添加历史数据表格
+      const { headers, data } = prepareExportData(exportContent);
+      const tableHtml = `
+        <div style="margin-bottom: 30px;">
+          <h2 style="margin-bottom: 15px;">历史数据</h2>
+          <table style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif;">
+            <thead>
+              <tr style="background-color: #2980b9; color: white;">
+                ${headers.map(header => `<th style="padding: 8px; border: 1px solid #ddd;">${header}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map(row => `
+                <tr>
+                  ${row.map(cell => `<td style="padding: 8px; border: 1px solid #ddd;">${cell}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      container.innerHTML += tableHtml;
+
+      // 添加故障分析表格
+      const faultData = prepareFaultAnalysisData();
+      const faultTableHtml = `
+        <div style="margin-bottom: 30px;">
+          <h2 style="margin-bottom: 15px;">故障分析</h2>
+          <table style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif;">
+            <thead>
+              <tr style="background-color: #2980b9; color: white;">
+                ${faultData.headers.map(header => `<th style="padding: 8px; border: 1px solid #ddd;">${header}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${faultData.data.map(row => `
+                <tr>
+                  ${row.map(cell => `<td style="padding: 8px; border: 1px solid #ddd;">${cell}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      container.innerHTML += faultTableHtml;
+
+      // 添加图表
+      if (chartRef.current && scatterChartRef.current) {
+        const chartCanvas = await html2canvas(chartRef.current, {
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+        const scatterCanvas = await html2canvas(scatterChartRef.current, {
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+
+        const chartsHtml = `
+          <div style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 15px;">数据可视化</h2>
+            <div style="margin-bottom: 20px;">
+              <img src="${chartCanvas.toDataURL('image/png')}" style="width: 100%;" />
+            </div>
+            <div>
+              <img src="${scatterCanvas.toDataURL('image/png')}" style="width: 100%;" />
+            </div>
+          </div>
+        `;
+        container.innerHTML += chartsHtml;
+      }
+
+      document.body.appendChild(container);
+
+      // 使用html2canvas将整个内容转换为图片
+      const canvas = await html2canvas(container, {
+        scale: 2,
+        useCORS: true,
+        logging: false
+      });
+
+      // 创建PDF
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const imgWidth = 297; // A4 宽度
+      const imgHeight = canvas.height * imgWidth / canvas.width;
+
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+
+      // 清理临时元素
+      document.body.removeChild(container);
+
+      // 保存PDF
+      pdf.save(`${fileName}.pdf`);
+
+      message.success('PDF导出成功');
+    } catch (error) {
+      console.error('PDF导出失败:', error);
+      message.error('PDF导出失败，请重试');
+    }
+  };
+
   // 完成导出
   const handleExportSubmit = (values) => {
-    console.log('导出配置:', values);
-    setExportVisible(false);
-    message.success('数据导出成功');
+    const { exportType, fileName, exportContent } = values;
+
+    try {
+      if (exportType === 'excel') {
+        exportToExcel(fileName, exportContent);
+      } else {
+        exportToPDF(fileName, exportContent);
+      }
+      setExportVisible(false);
+      message.success('数据导出成功');
+    } catch (error) {
+      console.error('导出失败:', error);
+      message.error('导出失败，请重试');
+    }
+  };
+
+  // 故障分析导出表格数据
+  const prepareFaultExportData = () => {
+    const data = [];
+    const headers = ['设备名称', dataType === 'temperature' ? '温度 (°C)' : '振动 (m/s²)', '故障率 (%)'];
+    selectedDevices.forEach(deviceId => {
+      const deviceName = deviceList.find(d => d.id === deviceId)?.name || deviceId;
+      historicalData.metrics[dataType].forEach((item, idx) => {
+        data.push([
+          deviceName,
+          item.value,
+          historicalData.metrics.faultRate[idx]?.value || '--'
+        ]);
+      });
+    });
+    return { headers, data };
+  };
+
+  // 故障分析导出Excel
+  const exportFaultToExcel = (fileName) => {
+    const { headers, data } = prepareFaultExportData();
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+    ws['!cols'] = headers.map(() => ({ wch: 15 }));
+    XLSX.utils.book_append_sheet(wb, ws, '故障分析');
+    XLSX.writeFile(wb, `${fileName}.xlsx`);
+  };
+
+  // 故障分析导出PDF
+  const exportFaultToPDF = async (fileName) => {
+    try {
+      // 1. 构造表格HTML
+      const { headers, data } = prepareFaultExportData();
+      const tableDiv = document.createElement('div');
+      tableDiv.style.position = 'absolute';
+      tableDiv.style.left = '-9999px';
+      tableDiv.style.top = '-9999px';
+      tableDiv.innerHTML = `
+        <h2 style='margin-bottom: 15px;'>故障分析</h2>
+        <table style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif;">
+          <thead>
+            <tr style="background-color: #2980b9; color: white;">
+              ${headers.map(header => `<th style="padding: 8px; border: 1px solid #ddd;">${header}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(row => `
+              <tr>
+                ${row.map(cell => `<td style="padding: 8px; border: 1px solid #ddd;">${cell}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.body.appendChild(tableDiv);
+      // 2. 截图表格
+      const tableCanvas = await html2canvas(tableDiv, { scale: 2, useCORS: true, logging: false });
+      document.body.removeChild(tableDiv);
+      // 3. 截图故障率分析图表
+      let scatterImgData = '';
+      if (scatterChartRef.current) {
+        const scatterCanvas = await html2canvas(scatterChartRef.current, { scale: 2, useCORS: true, logging: false });
+        scatterImgData = scatterCanvas.toDataURL('image/png');
+      }
+      // 4. 生成PDF
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      pdf.setFontSize(16);
+      pdf.text('故障率分析报告', 14, 15);
+      // 插入表格图片
+      const imgWidth = 270, imgHeight = tableCanvas.height * imgWidth / tableCanvas.width;
+      pdf.addImage(tableCanvas.toDataURL('image/png'), 'PNG', 14, 25, imgWidth, imgHeight);
+      // 插入图表图片
+      if (scatterImgData) {
+        pdf.addPage();
+        pdf.setFontSize(16);
+        pdf.text('故障率分析图表', 14, 15);
+        pdf.addImage(scatterImgData, 'PNG', 14, 25, imgWidth, 120);
+      }
+      pdf.save(`${fileName}.pdf`);
+      message.success('PDF导出成功');
+    } catch (error) {
+      message.error('PDF导出失败，请重试');
+    }
+  };
+
+  // 故障分析导出提交
+  const handleFaultExportSubmit = async (values) => {
+    const { exportType, fileName } = values;
+    try {
+      if (exportType === 'excel') {
+        exportFaultToExcel(fileName);
+      } else {
+        await exportFaultToPDF(fileName);
+      }
+      setFaultExportVisible(false);
+    } catch (e) {
+      message.error('导出失败');
+    }
+  };
+
+  // 历史数据表格导出Excel
+  const exportTableToExcel = (fileName) => {
+    const { headers, data } = prepareExportData(['timestamps', dataType]); // 复用已有逻辑
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+    ws['!cols'] = headers.map(() => ({ wch: 15 }));
+    XLSX.utils.book_append_sheet(wb, ws, '历史数据');
+    XLSX.writeFile(wb, `${fileName}.xlsx`);
+  };
+
+  // 历史数据表格导出PDF
+  const exportTableToPDF = async (fileName) => {
+    try {
+      // 1. 构造表格HTML
+      const { headers, data } = prepareExportData(['timestamps', dataType]);
+      const tableDiv = document.createElement('div');
+      tableDiv.style.position = 'absolute';
+      tableDiv.style.left = '-9999px';
+      tableDiv.style.top = '-9999px';
+      tableDiv.innerHTML = `
+        <h2 style='margin-bottom: 15px;'>历史数据表格</h2>
+        <table style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif;">
+          <thead>
+            <tr style="background-color: #2980b9; color: white;">
+              ${headers.map(header => `<th style="padding: 8px; border: 1px solid #ddd;">${header}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(row => `
+              <tr>
+                ${row.map(cell => `<td style="padding: 8px; border: 1px solid #ddd;">${cell}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.body.appendChild(tableDiv);
+      // 2. 截图表格
+      const tableCanvas = await html2canvas(tableDiv, { scale: 2, useCORS: true, logging: false });
+      document.body.removeChild(tableDiv);
+      // 3. 生成PDF
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      pdf.setFontSize(16);
+      pdf.text('历史数据表格', 14, 15);
+      const imgWidth = 270, imgHeight = tableCanvas.height * imgWidth / tableCanvas.width;
+      pdf.addImage(tableCanvas.toDataURL('image/png'), 'PNG', 14, 25, imgWidth, imgHeight);
+      pdf.save(`${fileName}.pdf`);
+      message.success('PDF导出成功');
+    } catch (error) {
+      message.error('PDF导出失败，请重试');
+    }
+  };
+
+  // 历史数据表格导出提交
+  const handleTableExportSubmit = async (values) => {
+    const { exportType, fileName } = values;
+    try {
+      if (exportType === 'excel') {
+        exportTableToExcel(fileName);
+      } else {
+        await exportTableToPDF(fileName);
+      }
+      setTableExportVisible(false);
+    } catch (e) {
+      message.error('导出失败');
+    }
   };
 
   // 处理搜索
@@ -506,7 +878,13 @@ const HistoricalData = () => {
 
             <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
               <Col span={24}>
-                <Card title="故障率分析" bordered={false}>
+                <Card title="故障率分析" bordered={false}
+                  extra={
+                    <Button icon={<DownloadOutlined />} onClick={() => setFaultExportVisible(true)}>
+                      导出数据
+                    </Button>
+                  }
+                >
                   <div ref={scatterChartRef} style={{ height: 400, width: '100%' }} />
                 </Card>
               </Col>
@@ -514,8 +892,16 @@ const HistoricalData = () => {
 
             <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
               <Col span={24}>
-                <Card title="历史数据表格" bordered={false}>
-                  {renderDataTable()}
+                <Card title="历史数据表格" bordered={false}
+                  extra={
+                    <Button icon={<DownloadOutlined />} onClick={() => setTableExportVisible(true)}>
+                      导出数据
+                    </Button>
+                  }
+                >
+                  <div ref={tableRef}>
+                    {renderDataTable()}
+                  </div>
                 </Card>
               </Col>
             </Row>
@@ -574,6 +960,82 @@ const HistoricalData = () => {
 
             <Form.Item style={{ textAlign: 'right', marginBottom: 0 }}>
               <Button style={{ marginRight: 8 }} onClick={() => setExportVisible(false)}>
+                取消
+              </Button>
+              <Button type="primary" htmlType="submit">
+                导出
+              </Button>
+            </Form.Item>
+          </Form>
+        </Modal>
+
+        {/* 故障分析导出弹窗 */}
+        <Modal
+          title="导出故障分析数据"
+          open={faultExportVisible}
+          onCancel={() => setFaultExportVisible(false)}
+          footer={null}
+        >
+          <Form onFinish={handleFaultExportSubmit} layout="vertical">
+            <Form.Item name="exportType" label="导出格式" initialValue="excel">
+              <Radio.Group>
+                <Radio value="excel">
+                  <Space>
+                    <FileExcelOutlined />
+                    Excel
+                  </Space>
+                </Radio>
+                <Radio value="pdf">
+                  <Space>
+                    <FilePdfOutlined />
+                    PDF
+                  </Space>
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
+            <Form.Item name="fileName" label="文件名称" initialValue="故障分析">
+              <Input placeholder="请输入文件名称" />
+            </Form.Item>
+            <Form.Item style={{ textAlign: 'right', marginBottom: 0 }}>
+              <Button style={{ marginRight: 8 }} onClick={() => setFaultExportVisible(false)}>
+                取消
+              </Button>
+              <Button type="primary" htmlType="submit">
+                导出
+              </Button>
+            </Form.Item>
+          </Form>
+        </Modal>
+
+        {/* 历史数据表格导出弹窗 */}
+        <Modal
+          title="导出历史数据表格"
+          open={tableExportVisible}
+          onCancel={() => setTableExportVisible(false)}
+          footer={null}
+        >
+          <Form onFinish={handleTableExportSubmit} layout="vertical">
+            <Form.Item name="exportType" label="导出格式" initialValue="excel">
+              <Radio.Group>
+                <Radio value="excel">
+                  <Space>
+                    <FileExcelOutlined />
+                    Excel
+                  </Space>
+                </Radio>
+                <Radio value="pdf">
+                  <Space>
+                    <FilePdfOutlined />
+                    PDF
+                  </Space>
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
+            <Form.Item name="fileName" label="文件名称" initialValue="历史数据表格">
+              <Input placeholder="请输入文件名称" />
+            </Form.Item>
+            <Form.Item style={{ textAlign: 'right', marginBottom: 0 }}>
+              <Button style={{ marginRight: 8 }} onClick={() => setTableExportVisible(false)}>
                 取消
               </Button>
               <Button type="primary" htmlType="submit">

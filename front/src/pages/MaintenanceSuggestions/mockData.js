@@ -4,33 +4,33 @@ export const mockMaintenanceSuggestions = [
     deviceId: 'DEV001',
     deviceName: '注塑机A',
     faultType: '轴承磨损',
-    priority: 'high',
-    predictedTime: '2025-07-15',
+    processStatus: 'pending',
+    estimatedTime: '2025-07-15',
     confidence: 92,
     status: 'pending',
-    impactLevel: 'high' // 新增影响等级
+    riskLevel: 'severe'
   },
   {
     id: 2,
     deviceId: 'DEV002',
     deviceName: '冷却系统B',
     faultType: '温控异常',
-    priority: 'medium',
-    predictedTime: '2025-08-01',
+    processStatus: 'processing',
+    estimatedTime: '2025-08-01',
     confidence: 85,
     status: 'pending',
-    impactLevel: 'medium' // 新增影响等级
+    riskLevel: 'moderate'
   },
   {
     id: 3,
     deviceId: 'DEV003',
     deviceName: '包装机C',
     faultType: '电机过热',
-    priority: 'low',
-    predictedTime: '2025-09-10',
+    processStatus: 'completed',
+    estimatedTime: '2025-09-10',
     confidence: 78,
     status: 'pending',
-    impactLevel: 'low' // 新增影响等级
+    riskLevel: 'minor'
   }
 ];
 

@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { Typography, Input, Button, Card, List, Avatar, Spin, Tag, Space, Empty, message } from 'antd';
 import { SendOutlined, RobotOutlined, UserOutlined, BulbOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { getAIResponse, extractTags } from '../../services/aiService';
+import { getQAHistory, addQAItem, updateQAItem } from '../../services/qaHistoryService';
+import ReactMarkdown from 'react-markdown';
 import './index.css';
 
 // 模拟问答历史数据
@@ -26,11 +28,21 @@ const suggestedQuestions = [
 
 const IndustrialQA = () => {
   const [question, setQuestion] = useState('');
-  const [qaList, setQAList] = useState(mockQAHistory);
+  const [qaList, setQAList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchHistory, setSearchHistory] = useState(false);
   const messageEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // 初始化时从 localStorage 加载问答历史
+  useEffect(() => {
+    const history = getQAHistory();
+    if (history.length > 0) {
+      setQAList(history);
+    } else {
+      setQAList(mockQAHistory);
+    }
+  }, []);
 
   // 自动滚动到最新消息
   useEffect(() => {
@@ -49,7 +61,7 @@ const IndustrialQA = () => {
   // 处理发送问题
   const handleSendQuestion = async () => {
     if (!question.trim() || loading) return;
-    
+
     // 创建新的问答
     const newQuestion = {
       id: Date.now(),
@@ -64,62 +76,69 @@ const IndustrialQA = () => {
       }),
       tags: ['处理中']
     };
-    
-    // 添加到问答列表
-    setQAList([...qaList, newQuestion]);
+
+    // 添加到问答列表和 localStorage
+    setQAList(prev => [...prev, newQuestion]);
+    addQAItem(newQuestion);
     setQuestion('');
     setLoading(true);
-    
+
     try {
       // 调用 OpenRouter API
       const aiResponse = await getAIResponse(newQuestion.question);
-      
+
       // 提取标签
       const responseTags = extractTags(newQuestion.question, aiResponse);
-      
-      // 更新问答列表
+
+      // 更新问答记录
+      const updatedItem = {
+        ...newQuestion,
+        answer: aiResponse,
+        tags: responseTags.length > 0 ? responseTags : ['工业设备']
+      };
+
+      // 更新状态和 localStorage
       setQAList(prev => {
         const updated = [...prev];
         const index = updated.findIndex(item => item.id === newQuestion.id);
         if (index !== -1) {
-          updated[index] = {
-            ...updated[index],
-            answer: aiResponse,
-            tags: responseTags.length > 0 ? responseTags : ['工业设备']
-          };
+          updated[index] = updatedItem;
         }
         return updated;
       });
+      updateQAItem(newQuestion.id, updatedItem);
     } catch (error) {
       // 错误处理
       message.error(`获取回答失败: ${error.message}`);
-      
-      // 更新问答列表，显示错误信息
+
+      // 更新问答记录
+      const errorItem = {
+        ...newQuestion,
+        answer: '抱歉，获取回答时出现错误。请稍后再试或联系系统管理员。',
+        tags: ['错误']
+      };
+
+      // 更新状态和 localStorage
       setQAList(prev => {
         const updated = [...prev];
         const index = updated.findIndex(item => item.id === newQuestion.id);
         if (index !== -1) {
-          updated[index] = {
-            ...updated[index],
-            answer: '抱歉，获取回答时出现错误。请稍后再试或联系系统管理员。',
-            tags: ['错误']
-          };
+          updated[index] = errorItem;
         }
         return updated;
       });
+      updateQAItem(newQuestion.id, errorItem);
     } finally {
       setLoading(false);
     }
   };
-
-
 
   // 渲染问答列表
   const renderQAList = () => {
     if (qaList.length === 0) {
       return <Empty description="暂无问答记录" />;
     }
-    
+
     return (
       <List
         itemLayout="vertical"
@@ -155,21 +174,38 @@ const IndustrialQA = () => {
                   </Space>
                 </div>
                 <div className="answer-content">
-                  <Typography.Paragraph style={{ margin: 0 }}>
+                  <Typography.Text style={{ margin: 0 }}>
                     {loading && item.id === qaList[qaList.length - 1].id ? (
                       <>
                         <Spin size="small" style={{ marginRight: '8px' }} />
                         正在思考中...
                       </>
                     ) : (
-                      item.answer.split('\n').map((line, i) => (
-                        <span key={i}>
-                          {line}
-                          {i < item.answer.split('\n').length - 1 && <br />}
-                        </span>
-                      ))
+                      <ReactMarkdown
+                        components={{
+                          p: ({ children }) => <p style={{ margin: '0 0 8px 0' }}>{children}</p>,
+                          ul: ({ children }) => <ul style={{ margin: '0 0 8px 0', paddingLeft: '20px' }}>{children}</ul>,
+                          ol: ({ children }) => <ol style={{ margin: '0 0 8px 0', paddingLeft: '20px' }}>{children}</ol>,
+                          li: ({ children }) => <li style={{ margin: '4px 0' }}>{children}</li>,
+                          code: ({ children }) => <code style={{
+                            background: '#f5f5f5',
+                            padding: '2px 4px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace'
+                          }}>{children}</code>,
+                          pre: ({ children }) => <pre style={{
+                            background: '#f5f5f5',
+                            padding: '8px',
+                            borderRadius: '4px',
+                            overflow: 'auto',
+                            margin: '8px 0'
+                          }}>{children}</pre>
+                        }}
+                      >
+                        {item.answer}
+                      </ReactMarkdown>
                     )}
-                  </Typography.Paragraph>
+                  </Typography.Text>
                 </div>
               </div>
             </div>
@@ -182,17 +218,17 @@ const IndustrialQA = () => {
   // 渲染常见问题建议
   const renderSuggestedQuestions = () => {
     return (
-      <Card 
-        className="suggested-questions-card" 
-        title={<><BulbOutlined /> 常见问题</>} 
+      <Card
+        className="suggested-questions-card"
+        title={<><BulbOutlined /> 常见问题</>}
         size="small"
       >
         <List
           size="small"
           dataSource={suggestedQuestions}
           renderItem={item => (
-            <div 
-              className="suggested-question-item" 
+            <div
+              className="suggested-question-item"
               onClick={() => {
                 setQuestion(item);
                 // 自动聚焦到输入框
@@ -263,12 +299,29 @@ const IndustrialQA = () => {
                                 正在思考中...
                               </>
                             ) : (
-                              item.answer.split('\n').map((line, i) => (
-                                <span key={i}>
-                                  {line}
-                                  {i < item.answer.split('\n').length - 1 && <br />}
-                                </span>
-                              ))
+                              <ReactMarkdown
+                                components={{
+                                  p: ({ children }) => <p style={{ margin: '0 0 8px 0' }}>{children}</p>,
+                                  ul: ({ children }) => <ul style={{ margin: '0 0 8px 0', paddingLeft: '20px' }}>{children}</ul>,
+                                  ol: ({ children }) => <ol style={{ margin: '0 0 8px 0', paddingLeft: '20px' }}>{children}</ol>,
+                                  li: ({ children }) => <li style={{ margin: '4px 0' }}>{children}</li>,
+                                  code: ({ children }) => <code style={{
+                                    background: '#f5f5f5',
+                                    padding: '2px 4px',
+                                    borderRadius: '3px',
+                                    fontFamily: 'monospace'
+                                  }}>{children}</code>,
+                                  pre: ({ children }) => <pre style={{
+                                    background: '#f5f5f5',
+                                    padding: '8px',
+                                    borderRadius: '4px',
+                                    overflow: 'auto',
+                                    margin: '8px 0'
+                                  }}>{children}</pre>
+                                }}
+                              >
+                                {item.answer}
+                              </ReactMarkdown>
                             )}
                           </Typography.Text>
                         </div>
@@ -298,7 +351,7 @@ const IndustrialQA = () => {
               disabled={loading}
               style={{ fontSize: '14px' }}
             />
-            <Button 
+            <Button
               type="primary"
               icon={<SendOutlined />}
               onClick={handleSendQuestion}
@@ -309,7 +362,7 @@ const IndustrialQA = () => {
             </Button>
           </div>
         </div>
-        
+
         <div className="qa-sidebar">
           {renderSuggestedQuestions()}
         </div>

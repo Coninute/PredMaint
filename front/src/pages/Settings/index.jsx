@@ -34,6 +34,7 @@ import {
   DatabaseOutlined
 } from '@ant-design/icons';
 import { mockSystemSettings, mockThresholdSettings, mockUserList } from './data.js';
+import './index.css';
 
 const { TabPane } = Tabs;
 const { Title, Text, Paragraph } = Typography;
@@ -415,6 +416,10 @@ const Settings = () => {
         open={addUserVisible}
         onCancel={() => setAddUserVisible(false)}
         footer={null}
+        width={600}
+        maskClosable={false}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: 'calc(100vh - 200px)', overflow: 'auto' }}
       >
         <Form
           form={userForm}
