@@ -1,13 +1,17 @@
 // 模拟设备数据
 export const mockDeviceLocations = [
-  { id: 'device-001', name: '设备A-001', lat: 30.5, lng: 114.3, status: 'normal', temperature: 45, vibration: 2.3 },
-  { id: 'device-002', name: '设备A-002', lat: 31.2, lng: 121.5, status: 'warning', temperature: 78, vibration: 4.5 },
-  { id: 'device-003', name: '设备B-001', lat: 39.9, lng: 116.4, status: 'error', temperature: 92, vibration: 7.8 },
-  { id: 'device-004', name: '设备B-002', lat: 23.1, lng: 113.3, status: 'normal', temperature: 51, vibration: 1.9 },
-  { id: 'device-005', name: '设备C-001', lat: 34.3, lng: 108.9, status: 'warning', temperature: 75, vibration: 5.2 },
-  { id: 'device-006', name: '设备C-002', lat: 28.2, lng: 112.9, status: 'normal', temperature: 48, vibration: 2.1 },
-  { id: 'device-007', name: '设备D-001', lat: 36.1, lng: 120.4, status: 'normal', temperature: 52, vibration: 1.8 },
-  { id: 'device-008', name: '设备D-002', lat: 26.1, lng: 119.3, status: 'error', temperature: 95, vibration: 8.3 },
+  { id: 'device-A-001', name: '设备A-001', x: 35, y: 38, status: 'normal', temperature: 45, vibration: 2.3 },
+  { id: 'device-A-002', name: '设备A-002', x: 85, y: 32, status: 'warning', temperature: 78, vibration: 4.5 },
+  { id: 'device-B-002', name: '设备B-002', x: 52, y: 62, status: 'error', temperature: 92, vibration: 7.8 },
+  { id: 'device-B-003', name: '设备B-003', x: 63, y: 69, status: 'error', temperature: 92, vibration: 7.8 },
+  { id: 'device-C-001', name: '设备C-001', x: 15, y: 23, status: 'normal', temperature: 51, vibration: 1.9 },
+  { id: 'device-C-002', name: '设备C-002', x: 16, y: 47, status: 'warning', temperature: 75, vibration: 5.2 },
+  { id: 'device-C-003', name: '设备C-003', x: 35, y: 77, status: 'warning', temperature: 75, vibration: 5.2 },
+  { id: 'device-C-004', name: '设备C-004', x: 25, y: 70, status: 'warning', temperature: 75, vibration: 5.2 },
+  { id: 'device-D-001', name: '设备D-001', x: 76, y: 23, status: 'normal', temperature: 48, vibration: 2.1 },
+  { id: 'device-D-002', name: '设备D-002', x: 70, y: 48, status: 'error', temperature: 95, vibration: 8.3 },
+  { id: 'device-D-003', name: '设备D-003', x: 90, y: 68, status: 'error', temperature: 95, vibration: 8.3 },
+  { id: 'device-D-004', name: '设备D-004', x: 83, y: 88, status: 'error', temperature: 95, vibration: 8.3 },
 ];
 
 // 模拟关键指标数据
@@ -28,8 +32,6 @@ export const mockTimeSeriesData = {
   temperature: Array.from({ length: 24 }, () => Math.floor(40 + Math.random() * 50)),
   vibration: Array.from({ length: 24 }, () => +(1 + Math.random() * 7).toFixed(1)),
 };
-
-
 
 // 模拟故障预警数据
 export const mockAlerts = [
