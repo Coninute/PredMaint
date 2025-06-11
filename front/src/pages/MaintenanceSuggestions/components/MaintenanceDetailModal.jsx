@@ -33,7 +33,12 @@ const MaintenanceDetailModal = ({ visible, onClose, suggestionData, maintenanceD
       maskClosable={false}
       centered
       destroyOnClose
-      bodyStyle={{ maxHeight: '80vh', overflow: 'auto' }}
+      styles={{
+        body: {
+          maxHeight: '80vh',
+          overflow: 'auto'
+        }
+      }}
     >
       <Space direction="vertical" style={{ width: '100%' }} size="large">
         {/* 基本信息 */}

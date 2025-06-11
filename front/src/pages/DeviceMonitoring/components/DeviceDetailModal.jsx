@@ -38,9 +38,6 @@ const DeviceDetailModal = ({
   onRefreshData,
   onMaintenance,
   onExportData,
-  modelContainerRef,
-  temperatureChartRef,
-  vibrationChartRef
 }) => {
   // 添加新图表的引用
   const powerChartRef = useRef(null);
@@ -575,19 +572,14 @@ const DeviceDetailModal = ({
       title="设备详情"
       open={visible}
       onCancel={onCancel}
+      width={1200}
       footer={null}
-      width="80vw"
-      style={{ height: '90vh' }}
-      bodyStyle={{
-        overflow: 'auto',
-        height: 'calc(85vh - 108px)',
-        padding: '16px 24px'
+      styles={{
+        body: {
+          maxHeight: 'calc(100vh - 200px)',
+          overflow: 'auto'
+        }
       }}
-      centered
-      maskStyle={{ position: 'fixed' }}
-      modalRender={(node) => (
-        <div style={{ overflow: 'hidden' }}>{node}</div>
-      )}
     >
       {loading ? (
         <div style={{ textAlign: 'center', padding: '20px' }}>

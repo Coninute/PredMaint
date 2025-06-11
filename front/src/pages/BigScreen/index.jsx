@@ -28,7 +28,20 @@ import OperationPanel from './components/OperationPanel';
 import EventFlow from './components/EventFlow';
 import DeviceDetail from './components/DeviceDetail';
 
+// 导入api
+import { getDeviceList } from '@/api/devic'
+
 const BigScreen = ({ visible, onClose }) => {
+  // 获取设备列表
+  const [deviceList, setDeviceList] = useState([]);
+  const fetchDeviceList = async () => {
+    const res = await getDeviceList();
+    if (res.code === 200) {
+      setDeviceList(res.rows);
+    }
+  }
+
+
   const [timeRange, setTimeRange] = useState('1h');
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceDetailVisible, setDeviceDetailVisible] = useState(false);
@@ -37,6 +50,40 @@ const BigScreen = ({ visible, onClose }) => {
   // 新增维护记录状态
   const [maintenanceRecords, setMaintenanceRecords] = useState([...mockMaintenanceRecords]);
 
+  // 计算关键指标（优先用接口数据，没有则用静态数据）
+  let keyMetrics = mockKeyMetrics;
+  if (deviceList && deviceList.length > 0) {
+    keyMetrics = [
+      {
+        id: 1,
+        title: '设备在线率',
+        value: Math.round(deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length / deviceList.length * 100),
+        threshold: 90,
+        unit: '%'
+      },
+      {
+        id: 2,
+        title: '平均温度',
+        value: Number((deviceList.reduce((sum, item) => sum + (typeof item.temperature === 'number' ? item.temperature : (Math.random() * 30 + 40)), 0) / deviceList.length).toFixed(1)),
+        threshold: 80,
+        unit: '℃'
+      },
+      {
+        id: 3,
+        title: '平均振动',
+        value: Number((deviceList.reduce((sum, item) => sum + (typeof item.vibration === 'number' ? item.vibration : (Math.random() * 3 + 2)), 0) / deviceList.length).toFixed(1)),
+        threshold: 8,
+        unit: 'm/s²'
+      },
+      {
+        id: 4,
+        title: '故障率',
+        value: Math.round(deviceList.filter(item => item.status === '故障').length / deviceList.length * 100),
+        threshold: 10,
+        unit: '%'
+      }
+    ];
+  }
   // 更新当前时间
   useEffect(() => {
     const timer = setInterval(() => {
@@ -116,7 +163,15 @@ const BigScreen = ({ visible, onClose }) => {
       footer={null}
       width="100vw"
       style={{ top: 0, padding: 0, margin: 0, maxWidth: '100vw' }}
-      bodyStyle={{ padding: 0, margin: 0, height: '100vh', width: '100vw', overflow: 'hidden' }}
+      styles={{
+        body: {
+          padding: 0,
+          margin: 0,
+          height: '100vh',
+          width: '100vw',
+          overflow: 'hidden'
+        }
+      }}
       wrapClassName="big-screen-modal-wrapper"
       className="big-screen-modal"
       destroyOnClose
@@ -140,7 +195,7 @@ const BigScreen = ({ visible, onClose }) => {
                 <ReloadOutlined style={{ marginRight: '8px', fontSize: '18px', color: '#4fc3f7' }} />
                 <span>设备情况</span>
               </div>
-              <KeyMetrics metrics={mockKeyMetrics} />
+              <KeyMetrics metrics={keyMetrics} />
             </div>
             {/* 实时视频模块 */}
             <div className="realtime-video-container">

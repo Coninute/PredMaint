@@ -50,8 +50,20 @@ const mockEventData = [
   { id: 11, time: '2024-01-07 18:55:22', deviceName: '泵J-010', content: '振动增大', status: 'warning', details: '振动值达到3.2mm/s，接近警戒值3.5mm/s，建议检查' },
   { id: 12, time: '2024-01-07 18:50:10', deviceName: '阀门K-011', content: '泄漏检测', status: 'normal', details: '例行泄漏检测完成，未发现异常' }
 ];
-
+import { getDeviceList } from '@/api/devic'
 const Dashboard = () => {
+  // 获取设备列表
+  const [deviceList, setDeviceList] = useState([]);
+  const fetchDeviceList = async () => {
+    const res = await getDeviceList();
+    if (res.code === 200) {
+      setDeviceList(res.rows);
+    }
+  }
+  useEffect(() => {
+    fetchDeviceList();
+  }, []);
+
   // 工业风格的颜色定义
   const INDUSTRIAL_COLORS = {
     primary: '#34495E',
@@ -193,7 +205,7 @@ const Dashboard = () => {
     setLoading(false);
     if (!loading && Object.keys(performance).length > 0) {
       // 设备健康状态饼图
-      if (deviceHealthChartRef.current) {
+      if (deviceHealthChartRef.current && deviceList.length > 0) {
         const deviceHealthChart = echarts.init(deviceHealthChartRef.current);
         deviceHealthChart.setOption({
           title: {
@@ -230,10 +242,6 @@ const Dashboard = () => {
             itemGap: 15,
             textStyle: {
               color: '#666'
-            },
-            formatter: name => {
-              const item = performance.data.find(i => i.name === name);
-              return `${name}: ${item ? item.value : 0}台`;
             }
           },
           series: [
@@ -268,20 +276,40 @@ const Dashboard = () => {
                 show: false
               },
               data: [
-                { value: 180, name: '正常运行', itemStyle: { color: '#52C41A' } },
-                { value: 48, name: '轻微异常', itemStyle: { color: '#FAAD14' } },
-                { value: 28, name: '需要维护', itemStyle: { color: '#FF4D4F' } }
+                {
+                  value: deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length,
+                  name: '正常运行',
+                  itemStyle: { color: '#52C41A' }
+                },
+                {
+                  value: deviceList.filter(item => item.status === '预警').length,
+                  name: '轻微异常',
+                  itemStyle: { color: '#FAAD14' }
+                },
+                {
+                  value: deviceList.filter(item => item.status === '故障').length,
+                  name: '需要维护',
+                  itemStyle: { color: '#FF4D4F' }
+                }
               ]
             }
           ]
         });
 
-        window.addEventListener('resize', () => {
+        // 添加窗口大小变化的监听
+        const handleResize = () => {
           deviceHealthChart.resize();
-        });
+        };
+        window.addEventListener('resize', handleResize);
+
+        // 清理函数
+        return () => {
+          window.removeEventListener('resize', handleResize);
+          deviceHealthChart.dispose();
+        };
       }
     }
-  }, [loading, performance]);
+  }, [loading, performance, deviceList]);
 
   // 显示详情弹框
   const showEventDetail = (event) => {
@@ -300,98 +328,64 @@ const Dashboard = () => {
     const filteredEvents = getFilteredEvents();
 
     return (
-      <Card
-        title={
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <GlobalOutlined style={{ marginRight: 8, color: '#4fc3f7' }} />
-            <span>设备事件流</span>
-            <Badge
-              count={eventData.filter(item => item.status === 'error').length}
-              overflowCount={99}
-              style={{
-                backgroundColor: '#ff4d4f',
-                marginLeft: 12
-              }}
-            />
-          </div>
-        }
-        extra={
-          <Space>
-            <Select
-              defaultValue="all"
-              style={{ width: 120 }}
-              onChange={handleEventStatusChange}
-              dropdownMatchSelectWidth={false}
-            >
-              <Option value="all">全部事件</Option>
-              <Option value="normal">正常事件</Option>
-              <Option value="warning">警告事件</Option>
-              <Option value="error">错误事件</Option>
-            </Select>
-          </Space>
-        }
-        bodyStyle={{ padding: '12px 0px 12px 5px', height: '360px', overflow: 'auto' }}
-        className="dashboard-card"
-      >
-        <div className="custom-timeline-container">
-          {filteredEvents.map((event, index) => (
-            <div key={index} className="event-timeline-item">
-              <div className="event-time">
-                <div className="event-time-value">{event.time.split(' ')[1]}</div>
-                <div className="event-time-date">{event.time.split(' ')[0]}</div>
-              </div>
-              <div className="event-status-line">
-                <div
-                  className={`event-status-dot ${event.status}`}
-                >
-                  {event.status === 'normal' ? <CheckCircleOutlined /> :
-                    event.status === 'warning' ? <WarningOutlined /> :
-                      <ExclamationCircleOutlined />}
-                </div>
-                <div
-                  className={`event-status-bar ${event.status}`}
-                ></div>
-              </div>
-              <div className="event-content">
-                <Card
-                  className={`event-card ${event.status}`}
-                  size="small"
-                  bordered={false}
-                  style={{
-                    backgroundColor: 'rgba(0,0,0,0.02)',
-                    borderRadius: '4px',
-                    padding: '6px',
-                  }}
-                >
-                  <div style={{ marginBottom: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <span style={{ fontWeight: 'bold', marginRight: '8px' }}>{event.deviceName}</span>
-                      <Tag
-                        color={event.status === 'normal' ? 'success' : event.status === 'warning' ? 'warning' : 'error'}
-                        style={{ margin: 0, fontSize: '12px', lineHeight: '16px', padding: '0 4px' }}
-                      >
-                        {event.status === 'normal' ? '正常' : event.status === 'warning' ? '警告' : '错误'}
-                      </Tag>
-                    </div>
-                    <Button
-                      size="small"
-                      type="primary"
-                      onClick={() => showEventDetail(event)}
-                      style={{ fontSize: '12px', height: '22px', padding: '0 8px' }}
-                    >
-                      查看详情
-                    </Button>
-                  </div>
-                  <div style={{ marginBottom: '4px', fontSize: '13px' }}>{event.content}</div>
-                  <div style={{ fontSize: '12px', color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {event.details}
-                  </div>
-                </Card>
-              </div>
+      <div className="custom-timeline-container">
+        {filteredEvents.map((event, index) => (
+          <div key={index} className="event-timeline-item">
+            <div className="event-time">
+              <div className="event-time-value">{event.time.split(' ')[1]}</div>
+              <div className="event-time-date">{event.time.split(' ')[0]}</div>
             </div>
-          ))}
-        </div>
-      </Card>
+            <div className="event-status-line">
+              <div
+                className={`event-status-dot ${event.status}`}
+              >
+                {event.status === 'normal' ? <CheckCircleOutlined /> :
+                  event.status === 'warning' ? <WarningOutlined /> :
+                    <ExclamationCircleOutlined />}
+              </div>
+              <div
+                className={`event-status-bar ${event.status}`}
+              ></div>
+            </div>
+            <div className="event-content">
+              <Card
+                className={`event-card ${event.status}`}
+                size="small"
+                bordered={false}
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.02)',
+                  borderRadius: '4px',
+                  padding: '6px',
+                }}
+              >
+                <div style={{ marginBottom: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <span style={{ fontWeight: 'bold', marginRight: '8px' }}>{event.deviceName}</span>
+                    <Tag
+                      color={event.status === 'normal' ? 'success' : event.status === 'warning' ? 'warning' : 'error'}
+                      style={{ margin: 0, fontSize: '12px', lineHeight: '16px', padding: '0 4px' }}
+                    >
+                      {event.status === 'normal' ? '正常' : event.status === 'warning' ? '警告' : '错误'}
+                    </Tag>
+                  </div>
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => showEventDetail(event)}
+                    style={{ fontSize: '12px', height: '22px', padding: '0 8px' }}
+                  >
+                    查看详情
+                  </Button>
+                </div>
+                <div style={{ marginBottom: '4px', fontSize: '13px' }}>{event.content}</div>
+                <div style={{ fontSize: '12px', color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {event.details}
+                </div>
+              </Card>
+            </div>
+          </div>
+        ))}
+      </div>
     );
   };
 
@@ -463,29 +457,30 @@ const Dashboard = () => {
         <Row gutter={[12, 12]}>
           <Col xs={24} sm={24} md={24} lg={24} xl={24}>
             <Card
-              bodyStyle={{ padding: '16px' }}
-              className="dashboard-card"
-              style={{
-                backgroundColor: '#f7f7f7',
-                border: '1px solid #ddd',
-                borderRadius: '8px',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.09)',
+              title="设备状态概览"
+              bordered={false}
+              styles={{
+                body: {
+                  padding: '16px'
+                }
               }}
-              title={
-                <div style={{ display: 'flex', alignItems: 'center', padding: '8px 0' }}>
-                  <DesktopOutlined style={{ marginRight: 8, color: '#1890FF' }} />
-                  <span>设备状态概览</span>
-                </div>
-              }
             >
               <Row gutter={[24, 24]}>
                 <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                  <Card
+                    bordered={false}
+                    className="stat-card"
+                    styles={{
+                      body: {
+                        padding: '20px'
+                      }
+                    }}
+                  >
                     <Statistic
-                      title={<div style={{ fontSize: '16px', color: '#666' }}>设备总数</div>}
-                      value={stats.totalDevices}
-                      prefix={<DesktopOutlined style={{ color: '#1890FF' }} />}
-                      valueStyle={{ color: INDUSTRIAL_COLORS.primary, fontSize: '28px' }}
+                      title="设备总数"
+                      value={deviceList.length || stats.totalDevices}
+                      prefix={<DesktopOutlined />}
+                      valueStyle={getTextStyle()}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
                       较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 5.2%</span>
@@ -493,43 +488,65 @@ const Dashboard = () => {
                   </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                  <Card
+                    bordered={false}
+                    className="stat-card"
+                    styles={{
+                      body: {
+                        padding: '20px'
+                      }
+                    }}
+                  >
                     <Statistic
-                      title={<div style={{ fontSize: '16px', color: '#666' }}>在线设备</div>}
-                      value={stats.onlineDevices}
-                      prefix={<CheckCircleOutlined style={{ color: '#52C41A' }} />}
-                      valueStyle={{ color: INDUSTRIAL_COLORS.success, fontSize: '28px' }}
+                      title="在线设备"
+                      value={deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length || stats.onlineDevices}
+                      prefix={<CheckCircleOutlined />}
+                      valueStyle={getTextStyle(INDUSTRIAL_COLORS.success)}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                      在线率 <span style={{ color: '#52C41A' }}>{Math.round((stats.onlineDevices / stats.totalDevices) * 100)}%</span>
+                      在线率 <span style={{ color: '#52C41A' }}>{Math.round(deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length / deviceList.length * 100 || 0)}%</span>
                     </div>
                   </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                  <Card
+                    bordered={false}
+                    className="stat-card"
+                    styles={{
+                      body: {
+                        padding: '20px'
+                      }
+                    }}
+                  >
                     <Statistic
-                      title={<div style={{ fontSize: '16px', color: '#666' }}>故障设备</div>}
-                      value={stats.warningDevices}
-                      prefix={<WarningOutlined style={{ color: '#FF4D4F' }} />}
-                      valueStyle={{ color: INDUSTRIAL_COLORS.error, fontSize: '28px' }}
+                      title="预警设备"
+                      value={deviceList.filter(item => item.status === '预警').length || stats.warningDevices}
+                      prefix={<WarningOutlined />}
+                      valueStyle={getTextStyle(INDUSTRIAL_COLORS.warning)}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                      故障率 <span style={{ color: '#FF4D4F' }}>{Math.round((stats.warningDevices / stats.totalDevices) * 100)}%</span>
+                      故障率 <span style={{ color: '#FF4D4F' }}>{Math.round(deviceList.filter(item => item.status === '预警').length / deviceList.length * 100 || 0)}%</span>
                     </div>
                   </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6} lg={6} xl={6}>
-                  <Card bordered={false} className="stat-card" bodyStyle={{ padding: '20px' }}>
+                  <Card
+                    bordered={false}
+                    className="stat-card"
+                    styles={{
+                      body: {
+                        padding: '20px'
+                      }
+                    }}
+                  >
                     <Statistic
-                      title={<div style={{ fontSize: '16px', color: '#666' }}>预测准确率</div>}
-                      value={stats.predictionAccuracy}
-                      suffix="%"
-                      precision={1}
-                      prefix={<ThunderboltOutlined style={{ color: '#722ED1' }} />}
-                      valueStyle={{ color: INDUSTRIAL_COLORS.info, fontSize: '28px' }}
+                      title="离线设备"
+                      value={deviceList.filter(item => item.status === '故障').length || stats.offlineDevices}
+                      prefix={<ExclamationCircleOutlined />}
+                      valueStyle={getTextStyle(INDUSTRIAL_COLORS.error)}
                     />
                     <div style={{ marginTop: '10px', fontSize: '14px', color: '#999' }}>
-                      较上月 <span style={{ color: '#52C41A' }}><ArrowUpOutlined /> 1.8%</span>
+                      离线率 <span style={{ color: '#FF4D4F' }}>{Math.round(deviceList.filter(item => item.status === '故障').length / deviceList.length * 100 || 0)}%</span>
                     </div>
                   </Card>
                 </Col>
@@ -538,12 +555,12 @@ const Dashboard = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <Text strong>设备运行状态</Text>
-                  <Text type="secondary" style={{ marginLeft: 8 }}>({Math.round((stats.onlineDevices / stats.totalDevices) * 100)}% 在线)</Text>
+                  <Text type="secondary" style={{ marginLeft: 8 }}>({Math.round((deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length / deviceList.length * 100))}% 在线)</Text>
                 </div>
-                <Text type="secondary">{stats.onlineDevices}/{stats.totalDevices}</Text>
+                <Text type="secondary">{deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length}/{deviceList.length}</Text>
               </div>
               <Progress
-                percent={Math.round((stats.onlineDevices / stats.totalDevices) * 100)}
+                percent={Math.round((deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length / deviceList.length * 100))}
                 status="active"
                 strokeColor={{
                   '0%': '#108ee9',
@@ -573,7 +590,18 @@ const Dashboard = () => {
             </Card>
           </Col>
           <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-            {renderEventStream()}
+            <Card
+              title="设备事件流"
+              bordered={false}
+              styles={{
+                body: {
+                  padding: '12px',
+                  height: '360px'
+                }
+              }}
+            >
+              {renderEventStream()}
+            </Card>
           </Col>
         </Row>
 

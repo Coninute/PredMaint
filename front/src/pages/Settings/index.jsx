@@ -417,9 +417,12 @@ const Settings = () => {
         onCancel={() => setAddUserVisible(false)}
         footer={null}
         width={600}
-        maskClosable={false}
-        style={{ top: 20 }}
-        bodyStyle={{ maxHeight: 'calc(100vh - 200px)', overflow: 'auto' }}
+        styles={{
+          body: {
+            maxHeight: 'calc(100vh - 200px)',
+            overflow: 'auto'
+          }
+        }}
       >
         <Form
           form={userForm}

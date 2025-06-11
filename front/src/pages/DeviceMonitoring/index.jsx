@@ -17,15 +17,38 @@ import {
   SearchOutlined,
 } from '@ant-design/icons';
 import * as echarts from 'echarts';
-import * as THREE from 'three';
 import { mockDeviceList, mockDeviceDetail } from './data.js';
 import DeviceDetailModal from './components/DeviceDetailModal';
 import MaintenanceModal from './components/MaintenanceModal';
-
+import { getDeviceList } from '@/api/devic'
 const { Title } = Typography;
 
 const DeviceMonitoring = () => {
-  const [deviceList, setDeviceList] = useState(mockDeviceList);
+  // 获取设备列表
+  const [deviceList, setDeviceList] = useState([]);
+  const fetchDeviceList = async () => {
+    const res = await getDeviceList();
+    if (res.code === 200) {
+      // 为每个设备模拟 productionLine 和 lastMaintenance 字段
+      const lines = ['A区-01', 'B区-02', 'C区-03', 'D区-04'];
+      const today = new Date();
+      const pad = n => n.toString().padStart(2, '0');
+      const randomDate = () => {
+        const d = new Date(today.getTime() - Math.floor(Math.random() * 30) * 24 * 3600 * 1000);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+      const withMockFields = res.rows.map((item, idx) => ({
+        ...item,
+        productionLine: item.productionLine || lines[idx % lines.length],
+        lastMaintenance: item.lastMaintenance || randomDate(),
+      }));
+      setDeviceList(withMockFields);
+    }
+  }
+  useEffect(() => {
+    fetchDeviceList();
+  }, []);
+
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceDetail, setDeviceDetail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -36,11 +59,6 @@ const DeviceMonitoring = () => {
   const temperatureChartRef = useRef(null);
   const vibrationChartRef = useRef(null);
   const modelContainerRef = useRef(null);
-
-  // 3D模型渲染相关变量
-  const [scene, setScene] = useState(null);
-  const [camera, setCamera] = useState(null);
-  const [renderer, setRenderer] = useState(null);
 
   // 页面加载时默认选中第一个设备
   useEffect(() => {
@@ -219,131 +237,25 @@ const DeviceMonitoring = () => {
       };
     }
   }, [loading, deviceDetail]);
-
-  // 初始化3D模型
-  useEffect(() => {
-    if (modelContainerRef.current && !loading && deviceDetail) {
-      // 初始化Three.js场景
-      const initThreeJs = () => {
-        // 创建场景
-        const newScene = new THREE.Scene();
-        newScene.background = new THREE.Color(0xf0f2f5);
-
-        // 创建相机
-        const newCamera = new THREE.PerspectiveCamera(
-          75,
-          modelContainerRef.current.clientWidth / modelContainerRef.current.clientHeight,
-          0.1,
-          1000
-        );
-        newCamera.position.z = 5;
-
-        // 创建渲染器
-        const newRenderer = new THREE.WebGLRenderer({ antialias: true });
-        newRenderer.setSize(
-          modelContainerRef.current.clientWidth,
-          modelContainerRef.current.clientHeight
-        );
-
-        // 清除现有内容并添加渲染器
-        while (modelContainerRef.current.firstChild) {
-          modelContainerRef.current.removeChild(modelContainerRef.current.firstChild);
-        }
-        modelContainerRef.current.appendChild(newRenderer.domElement);
-
-        // 添加光源
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-        newScene.add(ambientLight);
-
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        directionalLight.position.set(1, 1, 1);
-        newScene.add(directionalLight);
-
-        // 创建简单的设备模型（立方体）
-        const geometry = new THREE.BoxGeometry(2, 1, 1);
-        const material = new THREE.MeshStandardMaterial({
-          color: deviceDetail.status === 'normal' ? 0x52c41a :
-            deviceDetail.status === 'warning' ? 0xfaad14 : 0xff4d4f
-        });
-        const cube = new THREE.Mesh(geometry, material);
-        newScene.add(cube);
-
-        // 添加传感器点位
-        const sensorGeometry = new THREE.SphereGeometry(0.1, 32, 32);
-        const sensorMaterial = new THREE.MeshStandardMaterial({ color: 0x1890ff });
-
-        // 温度传感器
-        const tempSensor = new THREE.Mesh(sensorGeometry, sensorMaterial);
-        tempSensor.position.set(1, 0.5, 0.5);
-        newScene.add(tempSensor);
-
-        // 振动传感器
-        const vibrationSensor = new THREE.Mesh(sensorGeometry, sensorMaterial);
-        vibrationSensor.position.set(-1, 0.5, 0.5);
-        newScene.add(vibrationSensor);
-
-        // 动画函数
-        const animate = function () {
-          requestAnimationFrame(animate);
-
-          cube.rotation.y += 0.01;
-
-          newRenderer.render(newScene, newCamera);
-        };
-
-        animate();
-
-        // 存储Three.js对象以便清理
-        setScene(newScene);
-        setCamera(newCamera);
-        setRenderer(newRenderer);
-
-        // 处理窗口大小变化
-        const handleResize = () => {
-          newCamera.aspect = modelContainerRef.current.clientWidth / modelContainerRef.current.clientHeight;
-          newCamera.updateProjectionMatrix();
-          newRenderer.setSize(
-            modelContainerRef.current.clientWidth,
-            modelContainerRef.current.clientHeight
-          );
-        };
-
-        window.addEventListener('resize', handleResize);
-
-        return () => {
-          window.removeEventListener('resize', handleResize);
-        };
-      };
-
-      initThreeJs();
-    }
-
-    return () => {
-      if (renderer) {
-        renderer.dispose();
-      }
-    };
-  }, [deviceDetail, loading]);
-
   // 表格列定义
   const columns = [
     {
       title: '设备ID',
-      dataIndex: 'id',
-      key: 'id',
+      dataIndex: 'deviceId',
+      key: 'deviceId',
     },
     {
       title: '设备名称',
-      dataIndex: 'name',
-      key: 'name',
+      dataIndex: 'deviceName',
+      key: 'deviceName',
       render: (text, record) => (
         <a onClick={() => handleDeviceSelect(record)}>{text}</a>
       ),
     },
     {
       title: '生产线',
-      dataIndex: 'location',
-      key: 'location',
+      dataIndex: 'productionLine',
+      key: 'productionLine',
     },
     {
       title: '状态',
@@ -436,10 +348,10 @@ const DeviceMonitoring = () => {
             <Table
               dataSource={deviceList}
               columns={columns}
-              rowKey="id"
+              rowKey="deviceId"
               size="small"
               pagination={{ pageSize: 10 }}
-              rowClassName={(record) => record.id === selectedDevice ? 'ant-table-row-selected' : ''}
+              rowClassName={(record) => record.deviceId === selectedDevice ? 'ant-table-row-selected' : ''}
               onRow={(record) => ({
                 onClick: () => handleDeviceSelect(record),
               })}
@@ -467,7 +379,6 @@ const DeviceMonitoring = () => {
         visible={maintenanceVisible}
         onCancel={() => setMaintenanceVisible(false)}
         onSubmit={(values) => {
-          console.log('维护表单提交:', values);
           setMaintenanceVisible(false);
           Modal.success({
             title: '维护已提交',

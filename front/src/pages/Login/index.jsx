@@ -1,59 +1,79 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Form, Input, Button, Card, Typography, message } from 'antd';
+import { Form, Input, Button, Card, Typography, message, Row, Col, App } from 'antd';
 import { UserOutlined, LockOutlined, LoginOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { fetchLogin, fetchCaptchaImage } from '@/api/login';
 import './login.css';
 
 const { Title, Text } = Typography;
 
-// 设置token过期时间（毫秒）
-const TOKEN_EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24小时
-
 const Login = () => {
   const [loading, setLoading] = useState(false);
+  // 验证码
+  const [uuid, setUuid] = useState('');
+  // 验证码图片
+  const [captcha, setCaptcha] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const { message: messageApi } = App.useApp();
 
-  // 获取用户之前尝试访问的页面路径
-  const from = location.state?.from || '/';
-
-  // 检查是否已登录，如果已登录则直接跳转到首页
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const expirationTime = localStorage.getItem('tokenExpiration');
-    const currentTime = new Date().getTime();
-
-    // 检查token是否存在且未过期
-    if (token && expirationTime && currentTime < parseInt(expirationTime)) {
-      navigate('/');
-    } else if (token) {
-      // token已过期，清除
-      localStorage.removeItem('token');
-      localStorage.removeItem('tokenExpiration');
-      message.warning('登录已过期，请重新登录');
-    }
-  }, [navigate]);
-
-  const onFinish = (values) => {
-    setLoading(true);
-    // 模拟登录校验
-    setTimeout(() => {
-      setLoading(false);
-      if (values.username === 'admin' && values.password === '123456') {
-        // 设置token
-        localStorage.setItem('token', '123456');
-
-        // 设置过期时间
-        const expirationTime = new Date().getTime() + TOKEN_EXPIRATION_TIME;
-        localStorage.setItem('tokenExpiration', expirationTime.toString());
-
-        message.success('登录成功');
-        // 登录成功后跳转回用户之前尝试访问的页面
-        navigate(from, { replace: true });
+  // 获取验证码
+  const refreshCaptcha = async () => {
+    try {
+      const res = await fetchCaptchaImage();
+      if (res.code === 200) {
+        setUuid(res.uuid);
+        setCaptcha(`data:image/jpeg;base64,${res.img}`);
       } else {
-        message.error('用户名或密码错误');
+        messageApi.error(res.msg || '获取验证码失败');
       }
-    }, 1000);
+    } catch (error) {
+      messageApi.error('获取验证码失败');
+    }
+  };
+
+  useEffect(() => {
+    refreshCaptcha();
+  }, []);
+
+  // 登录
+  const onFinish = async (values) => {
+    console.log('Login values:', values);
+    try {
+      setLoading(true);
+      const res = await fetchLogin({
+        username: values.username,
+        password: values.password,
+        code: values.captcha,
+        uuid: uuid,
+      });
+
+      console.log('Login response:', res); // 添加响应日志
+
+      if (res.code === 200) {
+        // 设置token
+        if (res.token) {
+          localStorage.setItem('token', res.token);
+          const token = localStorage.getItem('token');
+          console.log('token:', token);
+          message.success('登录成功');
+          // 使用 replace 模式进行导航，防止用户返回到登录页
+          navigate('/', { replace: true });
+        } else {
+          messageApi.error('登录失败：未获取到token');
+          refreshCaptcha();
+        }
+      } else {
+        messageApi.error(res.msg || '登录失败');
+        refreshCaptcha();
+      }
+    } catch (error) {
+      console.error('Login error:', error); // 添加错误日志
+      messageApi.error('登录失败，请稍后重试');
+      refreshCaptcha();
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -137,7 +157,42 @@ const Login = () => {
               style={{ borderRadius: 8 }}
             />
           </Form.Item>
-
+          <Form.Item
+            name="captcha"
+            rules={[{ required: true, message: '请输入验证码' }]}
+          >
+            <Row gutter={8}>
+              <Col span={16}>
+                <Input
+                  placeholder="验证码"
+                  size="large"
+                  className="no-focus-effect"
+                  style={{ borderRadius: 8 }}
+                />
+              </Col>
+              <Col span={8}>
+                <div
+                  style={{
+                    height: 40,
+                    cursor: 'pointer',
+                    borderRadius: 8,
+                    overflow: 'hidden'
+                  }}
+                  onClick={refreshCaptcha}
+                >
+                  <img
+                    src={captcha}
+                    alt="验证码"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover'
+                    }}
+                  />
+                </div>
+              </Col>
+            </Row>
+          </Form.Item>
           <Form.Item style={{ marginBottom: 8 }}>
             <Button
               type="primary"
@@ -154,7 +209,7 @@ const Login = () => {
         </Form>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            账号：admin&nbsp;&nbsp;密码：123456
+            账号：admin&nbsp;&nbsp;密码：admin123
           </Text>
         </div>
       </Card>
