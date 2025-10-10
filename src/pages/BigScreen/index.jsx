@@ -28,20 +28,7 @@ import OperationPanel from './components/OperationPanel';
 import EventFlow from './components/EventFlow';
 import DeviceDetail from './components/DeviceDetail';
 
-// 导入api
-import { getDeviceList } from '@/api/devic'
-
 const BigScreen = ({ visible, onClose }) => {
-  // 获取设备列表
-  const [deviceList, setDeviceList] = useState([]);
-  const fetchDeviceList = async () => {
-    const res = await getDeviceList();
-    if (res.code === 200) {
-      setDeviceList(res.rows);
-    }
-  }
-
-
   const [timeRange, setTimeRange] = useState('1h');
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [deviceDetailVisible, setDeviceDetailVisible] = useState(false);
@@ -50,54 +37,24 @@ const BigScreen = ({ visible, onClose }) => {
   // 新增维护记录状态
   const [maintenanceRecords, setMaintenanceRecords] = useState([...mockMaintenanceRecords]);
 
-  // 计算关键指标（优先用接口数据，没有则用静态数据）
-  let keyMetrics = mockKeyMetrics;
-  if (deviceList && deviceList.length > 0) {
-    keyMetrics = [
-      {
-        id: 1,
-        title: '设备在线率',
-        value: Math.round(deviceList.filter(item => item.status !== '预警' && item.status !== '故障').length / deviceList.length * 100),
-        threshold: 90,
-        unit: '%'
-      },
-      {
-        id: 2,
-        title: '平均温度',
-        value: Number((deviceList.reduce((sum, item) => sum + (typeof item.temperature === 'number' ? item.temperature : (Math.random() * 30 + 40)), 0) / deviceList.length).toFixed(1)),
-        threshold: 80,
-        unit: '℃'
-      },
-      {
-        id: 3,
-        title: '平均振动',
-        value: Number((deviceList.reduce((sum, item) => sum + (typeof item.vibration === 'number' ? item.vibration : (Math.random() * 3 + 2)), 0) / deviceList.length).toFixed(1)),
-        threshold: 8,
-        unit: 'm/s²'
-      },
-      {
-        id: 4,
-        title: '故障率',
-        value: Math.round(deviceList.filter(item => item.status === '故障').length / deviceList.length * 100),
-        threshold: 10,
-        unit: '%'
-      }
-    ];
-  }
-  // 更新当前时间
+  // 使用静态关键指标
+  const keyMetrics = mockKeyMetrics;
+
+  // 更新时间展示
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentTime(new Date().toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      }));
+      setCurrentTime(
+        new Date().toLocaleString('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        })
+      );
     }, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
@@ -116,10 +73,8 @@ const BigScreen = ({ visible, onClose }) => {
     setDeviceDetailVisible(true);
   };
 
-  // 处理故障预警卡片点击
-  const handleAlertClick = (alertDevice) => {
-    setSelectedDevice({ ...alertDevice });
-  };
+  // 处理故障预警卡片点击（使用与地图一致的处理）
+  // 如需区分可在此扩展
 
   // 处理时间范围变化
   const handleTimeRangeChange = (range) => {

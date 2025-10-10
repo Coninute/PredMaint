@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
+import { getToken, isTokenValid, clearAuth } from '@/utils/auth';
 
 /**
  * 保护路由组件
@@ -7,15 +8,14 @@ import { Navigate, useLocation } from 'react-router-dom';
  */
 const ProtectedRoute = ({ children }) => {
   const location = useLocation();
-  const token = localStorage.getItem('token');
-
-  // 只检查token是否存在
-  if (!token) {
-    // 重定向到登录页面，并记录当前URL以便登录后重定向回来
+  const token = getToken();
+  // 每次渲染进行 token 校验
+  if (!isTokenValid(token)) {
+    clearAuth();
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   return children;
 };
 
-export default ProtectedRoute; 
+export default ProtectedRoute;
